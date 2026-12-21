@@ -556,6 +556,35 @@
               <input type="text" id="paciente" placeholder="Nombre y apellido" oninput="updatePreview()" />
             </div>
 
+            <div class="full">
+              <label for="empresaPaciente">🏢 Empresa / Tipo de Paciente:</label>
+              <select id="empresaPaciente" onchange="updatePreview()">
+                <option value="">Seleccionar...</option>
+                <option value="VENEMERGENCIA">VENEMERGENCIA</option>
+                <option value="GNO 911">GNO 911</option>
+		<option value="ATENMEDI">ATENMEDI</option>
+		<option value="MEDICALVITAL">MEDICALVITAL</option>
+		<option value="GESTIÓN SALUD">GESTIÓN SALUD</option>
+		<option value="TELEMEDI">TELEMEDI</option>
+		<option value="RAPIDMEDI">RAPIDMEDI</option>
+		<option value="VITALES BOLIPUERTO">VITALE BOLIPUERTO</option>
+		<option value="VITALES PDVSA">VITALES PDVSA</option>
+		<option value="REDIPLAN">REDIPLAN</option>
+		<option value="HOTEL MARGARITA VILLAGE">HOTEL MARGARITA VILLAGE</option>
+		<option value="ATM GLOBAL">ATM GLOBAL</option>
+		<option value="VENEPROTECCIÓN 365 C.A">VENEPROTECCIÓN 365 C.A.</option>
+		<option value="QSA">QSA</option>
+		<option value="FRAGOSA">FRAGOSA</option>
+		<option value="DMG">DMG</option>
+		<option value="FASTMED">FASTMED</option>
+		<option value="L&L TOURS">L&L TOURS</option>
+		<option value="HOTEL LD PLUS">HOTEL LD PLUS</option>
+		<option value="SERVIEMPRESAS">SERVIEMPRESAS</option>
+                <option value="Paciente Afiliado">Paciente Afiliado</option>
+                <option value="Paciente No Afiliado">Paciente No Afiliado</option>
+              </select>
+            </div>
+
             <div>
               <label for="sexo">⚧️ Sexo:</label>
               <select id="sexo" onchange="updatePreview()">
@@ -594,43 +623,25 @@
               <label for="tipoServicio">🩺 Tipo de servicios:</label>
               <select id="tipoServicio" onchange="updatePreview()">
                 <option value="">Seleccionar servicio...</option>
-                <option value="AMD Venemergencia">AMD Venemergencia</option>
-                <option value="AMD 911">AMD 911</option>
-                <option value="AMD Telemedi">AMD Telemedi</option>
-                <option value="AMD RapidMedi">AMD RapidMedi</option>
-                <option value="AMD Vitales Bolipuerto">AMD Vitales Bolipuerto</option>
-                <option value="AMD Vitales PDVSA">AMD Vitales PDVSA</option>
-                <option value="AMD Redyplan">AMD Redyplan</option>
-                <option value="AMD Margarita Village">AMD Margarita Village</option>
-                <option value="AMD ATM Global">AMD ATM Global</option>
-                <option value="AMD Veneprotección 365 C.A">AMD Veneprotección 365 C.A</option>
-                <option value="AMD QSA">AMD QSA</option>
-                <option value="AMD FRAGOSA">AMD FRAGOSA</option>
-                <option value="AMD DMG">AMD DMG</option>
-                <option value="RECARGA DE OXIGENO">RECARGA DE OXIGENO</option>
-                <option value="ALQUILER DE OXIGENO">ALQUILER DE OXIGENO</option>
-                <option value="ALQUILER DE CAMA CLÍNICA MANUAL">ALQUILER DE CAMA CLÍNICA MANUAL</option>
-                <option value="ALQUILER DE CAMA CLÍNICA ELÉCTRICA">ALQUILER DE CAMA CLÍNICA ELÉCTRICA</option>
-                <option value="AMD Afiliado">AMD Afiliado</option>
-                <option value="AMD No Afiliado">AMD No Afiliado</option>
-                <option value="TLD Venemergencia">TLD Venemergencia</option>
-                <option value="TLD 911">TLD 911</option>
-                <option value="TLD Telemedi">TLD Telemedi</option>
-                <option value="TLD RapidMedi">TLD RapidMedi</option>
-                <option value="TLD Vitales Bolipuerto">TLD Vitales Bolipuerto</option>
-                <option value="TLD Vitales PDVSA">TLD Vitales PDVSA</option>
-                <option value="TLD Redyplan">TLD Redyplan</option>
-                <option value="TLD Margarita Village">TLD Margarita Village</option>
-                <option value="TLD ATM Global">TLD ATM Global</option>
-                <option value="TLD Veneprotección 365 C.A">TLD Veneprotección 365 C.A</option>
-                <option value="TLD QSA">TLD QSA</option>
-                <option value="TLD FRAGOSA">TLD FRAGOSA</option>
-                <option value="TLD DMG">TLD DMG</option>
-                <option value="TLD Afiliado">TLD Afiliado</option>
-                <option value="TLD No Afiliado">TLD No Afiliado</option>
-                <option value="RX Domicilio">RX Domicilio</option>
-                <option value="Toma de muestra domicilio">Toma de muestra domicilio</option>
-                <option value="Guardia Preventiva">Guardia Preventiva</option>
+                <option value="AMD">AMD</option>
+		<option value="AMD ESPECIALISTA">AMD ESPECIALISTA</option>
+		<option value="TLD">TLD</option>
+		<option value="TRE">TRE</option>
+		<option value="CÓDIGO ROJO">CÓDIGO ROJO</option>
+		<option value="RX DOMICILIO">RX DOMICILIO</option>
+		<option value="TOMA DE MUESTRA A DOMICILIO">TOMA DE MUESTRA A DOMICILIO</option>
+		<option value="EKG DOMICILIO">EKG DOMICILIO</option>
+		<option value="SERVICIO ENFERMERÍA DOMICILIO">SERVICIO ENFERMERÍA DOMICILIO</option>
+		<option value="HOME CARE">HOME CARE</option>
+		<option value="ADMINISTRACIÓN TTO DOMICILIO">ADMINISTRACIÓN TTO DOMICILIO</option>
+		<option value="ALQUILER DE OXIGENO">ALQUILER DE OXIGENO</option>
+		<option value="RECARGA DE OXIGENO">RECARGA DE OXIGENO</option>
+		<option value="ALQUILER DE CAMA CLÍNICA MANUAL">ALQUILER DE CAMA CLÍNICA MANUAL</option>
+		<option value="ALQUILER DE CAMA CLÍNICA ELECTRICA">ALQUILER DE CAMA CLÍNICA ELECTRICA</option>
+		<option value="ECOGRAFIA DOMICILIO">ECOGRAFIA DOMICILIO</option>
+		<option value="DILIGENCIA">DILIGENCIA</option>
+		<option value="GESTIÓN SST">GESTIÓN SST</option>
+		                
               </select>
             </div>
 
@@ -675,6 +686,11 @@
                 <option value="Vinotinto">Vinotinto</option>
                 <option value="Personal">Personal</option>
               </select>
+            </div>
+
+            <div class="full">
+              <label for="observacion">📝 Observación:</label>
+              <input type="text" id="observacion" placeholder="Detalles adicionales del servicio, indicaciones o novedades..." oninput="updatePreview()" />
             </div>
           </div>
 
@@ -762,6 +778,7 @@
               <th>N° Orden</th>
               <th>Ticket Aseg.</th>
               <th>Paciente</th>
+              <th>Empresa / Paciente</th>
               <th>Sexo</th>
               <th>Edad</th>
               <th>Diagnóstico</th>
@@ -771,6 +788,7 @@
               <th>Tripulación</th>
               <th>En Sede</th>
               <th>Teléfono</th>
+              <th>Observación</th>
               <th class="no-print">Acciones</th>
             </tr>
           </thead>
@@ -806,9 +824,9 @@ function inicializarHoja() {
   let hoja = ss.getSheetByName(NOMBRE_HOJA) || ss.insertSheet(NOMBRE_HOJA);
   const encabezados = [
     'Fecha Registro', 'Hora', 'N° de Orden', 'Código Ticket Aseguradora',
-    'Paciente', 'Sexo', 'Edad', 'Diagnóstico', 'Saliendo (Unidad)',
+    'Paciente', 'Empresa / Paciente', 'Sexo', 'Edad', 'Diagnóstico', 'Saliendo (Unidad)',
     'Tipo de servicios', 'Ubicación', 'Tripulación', 'En Sede (Personal)',
-    'Teléfono (Línea)'
+    'Teléfono (Línea)', 'Observación'
   ];
   hoja.getRange(1, 1, 1, encabezados.length).setValues([encabezados]);
   hoja.getRange(1, 1, 1, encabezados.length)
@@ -850,9 +868,9 @@ function doPost(e) {
 
     hoja.appendRow([
       fecha, hora, ordenAsignada, datos.ticketAseguradora || '',
-      datos.paciente || '', datos.sexo || '', datos.edad || '', datos.diagnostico || '',
+      datos.paciente || '', datos.empresaPaciente || '', datos.sexo || '', datos.edad || '', datos.diagnostico || '',
       datos.unidad || '', datos.tipoServicio || '', datos.ubicacion || '',
-      trip, sede, datos.telefono || ''
+      trip, sede, datos.telefono || '', datos.observacion || ''
     ]);
     return ContentService
       .createTextOutput(JSON.stringify({ ok: true, orden: ordenAsignada }))
@@ -887,15 +905,17 @@ function doGet() {
     orden: String(f[2] || ''),
     ticketAseguradora: String(f[3] || ''),
     paciente: String(f[4] || ''),
-    sexo: String(f[5] || ''),
-    edad: String(f[6] || ''),
-    diagnostico: String(f[7] || ''),
-    unidad: String(f[8] || ''),
-    tipoServicio: String(f[9] || ''),
-    ubicacion: String(f[10] || ''),
-    tripulacion: String(f[11] || '').split(',').map(s => s.trim()).filter(Boolean),
-    enSede: String(f[12] || '').split(',').map(s => s.trim()).filter(Boolean),
-    telefono: String(f[13] || '')
+    empresaPaciente: String(f[5] || ''),
+    sexo: String(f[6] || ''),
+    edad: String(f[7] || ''),
+    diagnostico: String(f[8] || ''),
+    unidad: String(f[9] || ''),
+    tipoServicio: String(f[10] || ''),
+    ubicacion: String(f[11] || ''),
+    tripulacion: String(f[12] || '').split(',').map(s => s.trim()).filter(Boolean),
+    enSede: String(f[13] || '').split(',').map(s => s.trim()).filter(Boolean),
+    telefono: String(f[14] || ''),
+    observacion: String(f[15] || '')
   }));
   return ContentService
     .createTextOutput(JSON.stringify({ ok: true, registros }))
@@ -1166,6 +1186,7 @@ function doGet() {
       orden: nextOrderNumber(),
       ticketAseguradora: document.getElementById('ticketAseguradora').value.trim(),
       paciente: document.getElementById('paciente').value.trim(),
+      empresaPaciente: document.getElementById('empresaPaciente').value.trim(),
       sexo: document.getElementById('sexo').value,
       edad: document.getElementById('edad').value.trim(),
       diagnostico: document.getElementById('diagnostico').value.trim(),
@@ -1174,7 +1195,8 @@ function doGet() {
       ubicacion: document.getElementById('ubicacion').value.trim(),
       tripulacion: [...personLists.tripulacion],
       enSede: [...personLists.enSede],
-      telefono: document.getElementById('telefono').value
+      telefono: document.getElementById('telefono').value,
+      observacion: document.getElementById('observacion').value.trim()
     };
   }
   function formatTicketText(d) {
@@ -1186,6 +1208,7 @@ function doGet() {
       `🔢 *N° de Orden:* ${d.orden || '-'}`,
       `🎫 *Ticket Aseguradora:* ${d.ticketAseguradora || '-'}`,
       `👤 *Paciente:* ${d.paciente || '-'}`,
+      `🏢 *Empresa / Paciente:* ${d.empresaPaciente || '-'}`,
       `⚧️ *Sexo:* ${d.sexo || '-'}`,
       `🎂 *Edad:* ${d.edad || '-'}`,
       `🩺 *Diagnóstico:* ${d.diagnostico || '-'}`,
@@ -1194,7 +1217,8 @@ function doGet() {
       `📍 *Ubicación:* ${d.ubicacion || '-'}`,
       `👨‍⚕️ *Tripulación:* ${trip || '-'}`,
       `🏥 *En Sede:* ${sede || '-'}`,
-      `📱 *Teléfono:* ${d.telefono || '-'}`
+      `📱 *Teléfono:* ${d.telefono || '-'}`,
+      `📝 *Observación:* ${d.observacion || '-'}`
     ].join('\n');
   }
   function updatePreview() {
@@ -1206,6 +1230,7 @@ function doGet() {
     document.getElementById('orden').value = nextOrderNumber();
     document.getElementById('ticketAseguradora').value = 'VEN-2026-4819';
     document.getElementById('paciente').value = 'Juan Carlos Rodríguez';
+    document.getElementById('empresaPaciente').value = 'Venemergencia';
     document.getElementById('sexo').value = 'Masculino';
     document.getElementById('edad').value = '52 años';
     document.getElementById('diagnostico').value = 'Crisis hipertensiva';
@@ -1213,6 +1238,7 @@ function doGet() {
     document.getElementById('tipoServicio').value = 'AMD Venemergencia';
     document.getElementById('ubicacion').value = 'Av. Santiago Mariño, Porlamar';
     document.getElementById('telefono').value = 'Azul';
+    document.getElementById('observacion').value = 'Paciente consciente, orientado. Familiar en sitio.';
 
     personLists.tripulacion = ['Dr. Carlos Mendoza', 'Paramédico Luis Silva', 'Cond. José Mata'];
     personLists.enSede = ['Lic. Ana Pérez', 'Enf. María Gómez'];
@@ -1466,13 +1492,13 @@ function doGet() {
 
   function exportarCSV() {
     const data = getFilteredByDate();
-    const head = ['Fecha','Hora','Orden','TicketAseguradora','Paciente','Sexo','Edad','Diagnostico','Unidad','TipoServicio','Ubicacion','Tripulacion','EnSede','Telefono'];
+    const head = ['Fecha','Hora','Orden','TicketAseguradora','Paciente','EmpresaPaciente','Sexo','Edad','Diagnostico','Unidad','TipoServicio','Ubicacion','Tripulacion','EnSede','Telefono','Observacion'];
     const rows = data.map(r => [
-      r.fecha, r.hora, r.orden, r.ticketAseguradora, r.paciente, r.sexo, r.edad,
+      r.fecha, r.hora, r.orden, r.ticketAseguradora, r.paciente, r.empresaPaciente, r.sexo, r.edad,
       r.diagnostico, r.unidad, r.tipoServicio, r.ubicacion,
       Array.isArray(r.tripulacion) ? r.tripulacion.join(' | ') : r.tripulacion,
       Array.isArray(r.enSede) ? r.enSede.join(' | ') : r.enSede,
-      r.telefono
+      r.telefono, r.observacion
     ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
     const csv = '\uFEFF' + [head.join(','), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1492,7 +1518,7 @@ function doGet() {
       .filter(({ r }) => JSON.stringify(r).toLowerCase().includes(q));
 
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; color:#6B7280;">No hay despachos registrados.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="16" style="text-align:center; color:#6B7280;">No hay despachos registrados.</td></tr>`;
       return;
     }
 
@@ -1502,6 +1528,7 @@ function doGet() {
         <td><b>${escapeHtml(r.orden)}</b></td>
         <td>${escapeHtml(r.ticketAseguradora || '-')}</td>
         <td>${escapeHtml(r.paciente)}</td>
+        <td>${escapeHtml(r.empresaPaciente || '-')}</td>
         <td>${escapeHtml(r.sexo || '-')}</td>
         <td>${escapeHtml(r.edad || '-')}</td>
         <td>${escapeHtml(r.diagnostico || '-')}</td>
@@ -1511,6 +1538,7 @@ function doGet() {
         <td>${escapeHtml(Array.isArray(r.tripulacion) ? r.tripulacion.join(', ') : (r.tripulacion || '-'))}</td>
         <td>${escapeHtml(Array.isArray(r.enSede) ? r.enSede.join(', ') : (r.enSede || '-'))}</td>
         <td>${escapeHtml(r.telefono || '-')}</td>
+        <td>${escapeHtml(r.observacion || '-')}</td>
         <td class="no-print" style="white-space:nowrap;">
           <button type="button" class="btn btn-wa" style="padding:5px 8px;" title="Reenviar por WhatsApp" onclick="reenviarWhatsApp(${idx})">📲</button>
           <button type="button" class="btn btn-red admin-only" style="padding:5px 8px;" title="Eliminar (Solo Admin)" onclick="eliminarRegistro(${idx})">🗑️</button>
