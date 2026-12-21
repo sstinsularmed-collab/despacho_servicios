@@ -1296,23 +1296,21 @@ function doGet() {
   /* ---- REPORTE DIARIO ---- */
   function addDaysISO(isoDate, days) {
     const [y, m, d] = isoDate.split('-').map(Number);
-    const dt = new Date(y, m - 1, d);
-    dt.setDate(dt.getDate() + days);
-    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+    const dt = new Date(Date.UTC(y, m - 1, d + days));
+    return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0');
   }
 
   function getHourMinuteTuple(horaStr) {
     if (horaStr == null || horaStr === '') return null;
     const s = String(horaStr).trim().toLowerCase();
     if (!s) return null;
-    // Soporta HH:mm, HH:mm:ss, formato AM/PM o fecha larga de Google Sheets (ej: "Sat Dec 30 1899 09:30:00 GMT-0400")
     const m = s.match(/(\d{1,2}):(\d{2})/);
     if (!m) return null;
     let h = parseInt(m[1], 10);
     const min = parseInt(m[2], 10);
     if (isNaN(h) || isNaN(min)) return null;
-    if ((s.includes('p. m.') || s.includes('pm') || s.includes(' p')) && h < 12) h += 12;
-    if ((s.includes('a. m.') || s.includes('am') || s.includes(' a')) && h === 12) h = 0;
+    if ((s.includes('p. m.') || s.includes('p.m.') || s.includes('pm')) && h < 12) h += 12;
+    if ((s.includes('a. m.') || s.includes('a.m.') || s.includes('am')) && h === 12) h = 0;
     return [h, min];
   }
 
@@ -1331,7 +1329,7 @@ function doGet() {
         const rf = normalizeDateISO(r.fecha);
         if (rf !== fecha && rf !== fechaSig) return false;
         const hm = getHourMinuteTuple(r.hora);
-        // Si el registro no tiene hora válida, se incluye en su propia fecha para no ocultarlo
+        // Si el registro no tiene hora válida, se incluye en su propia fecha
         if (hm === null) return rf === fecha;
         const totalMin = hm[0] * 60 + hm[1];
         const startMin = 7 * 60; // 07:00
@@ -1366,12 +1364,19 @@ function doGet() {
     if (infoEl) {
       const baseFecha = normalizeDateISO(fechaInput ? fechaInput.value : '') || todayISO();
       let labelFecha = baseFecha;
+      let extraMsg = '';
       if (chkAll && chkAll.checked) {
         labelFecha = 'todas las fechas';
       } else if (chkTurno && chkTurno.checked) {
         labelFecha = `turno ${baseFecha} 07:00 → ${addDaysISO(baseFecha, 1)} 07:00`;
+        if (data.length === 0) {
+          const enFechaSinTurno = registros.filter(r => normalizeDateISO(r.fecha) === baseFecha).length;
+          if (enFechaSinTurno > 0) {
+            extraMsg = ` • Hay ${enFechaSinTurno} servicio(s) antes de las 07:00 AM (pertenecen al turno del ${addDaysISO(baseFecha, -1)})`;
+          }
+        }
       }
-      infoEl.textContent = `Mostrando ${data.length} de ${registros.length} registros totales (${labelFecha})`;
+      infoEl.textContent = `Mostrando ${data.length} de ${registros.length} registros totales (${labelFecha})${extraMsg}`;
     }
     const amb = data.filter(r => (r.unidad || '').startsWith('Ambulancia')).length;
     const avance = data.filter(r => (r.unidad || '').startsWith('Unidad de Avance')).length;
