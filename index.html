@@ -1302,14 +1302,17 @@ function doGet() {
   }
 
   function getHourMinuteTuple(horaStr) {
-    if (!horaStr) return [0, 0];
+    if (horaStr == null || horaStr === '') return null;
     const s = String(horaStr).trim().toLowerCase();
+    if (!s) return null;
+    // Soporta HH:mm, HH:mm:ss, formato AM/PM o fecha larga de Google Sheets (ej: "Sat Dec 30 1899 09:30:00 GMT-0400")
     const m = s.match(/(\d{1,2}):(\d{2})/);
-    if (!m) return [0, 0];
+    if (!m) return null;
     let h = parseInt(m[1], 10);
     const min = parseInt(m[2], 10);
-    if (s.includes('p') && h < 12) h += 12;
-    if (s.includes('a') && h === 12) h = 0;
+    if (isNaN(h) || isNaN(min)) return null;
+    if ((s.includes('p. m.') || s.includes('pm') || s.includes(' p')) && h < 12) h += 12;
+    if ((s.includes('a. m.') || s.includes('am') || s.includes(' a')) && h === 12) h = 0;
     return [h, min];
   }
 
@@ -1326,8 +1329,11 @@ function doGet() {
       const fechaSig = addDaysISO(fecha, 1);
       return registros.filter(r => {
         const rf = normalizeDateISO(r.fecha);
-        const [h, min] = getHourMinuteTuple(r.hora);
-        const totalMin = h * 60 + min;
+        if (rf !== fecha && rf !== fechaSig) return false;
+        const hm = getHourMinuteTuple(r.hora);
+        // Si el registro no tiene hora válida, se incluye en su propia fecha para no ocultarlo
+        if (hm === null) return rf === fecha;
+        const totalMin = hm[0] * 60 + hm[1];
         const startMin = 7 * 60; // 07:00
         if (rf === fecha) return totalMin >= startMin;
         if (rf === fechaSig) return totalMin < startMin;
