@@ -331,6 +331,16 @@
     .pill-op { background: rgba(255,255,255,0.2); color: var(--white); border: 1px solid rgba(255,255,255,0.35); }
     .admin-only { display: none !important; }
     body.is-admin .admin-only { display: inline-flex !important; }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 45, 91, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
     .report-filter-bar {
       display: flex;
       gap: 10px;
@@ -502,13 +512,13 @@
       </div>
     </div>
     <div class="header-actions no-print">
-      <span id="role-badge" class="status-pill pill-op">👤 Modo: Operador</span>
-      <span id="sheet-status" class="status-pill pill-warn">Sheets: Sin configurar</span>
+      <span id="role-badge" class="status-pill pill-op">👤 Operador</span>
+      <span id="sheet-status" class="status-pill pill-warn admin-only">Sheets: Sin configurar</span>
       <span id="last-sync" class="sync-meta">Últ. sinc.: —</span>
-      <button type="button" id="btn-login-admin" class="btn btn-yellow" onclick="openModal('modal-login')">🔐 Acceso Admin</button>
-      <button type="button" id="btn-logout-admin" class="btn btn-outline-white admin-only" onclick="cerrarSesionAdmin()">🚪 Cerrar sesión Admin</button>
       <button type="button" class="btn btn-red admin-only" onclick="openModal('modal-reset-contador')">🔄 Resetear Contador</button>
       <button type="button" class="btn btn-outline-white admin-only" onclick="openModal('modal-sheets')">⚙️ Google Sheets / Código</button>
+      <button type="button" id="btn-login-admin" class="btn btn-yellow" onclick="openModal('modal-login')">🔐 Acceso</button>
+      <button type="button" id="btn-logout-admin" class="btn btn-outline-white admin-only" onclick="cerrarSesionAdmin()">🚪 Cerrar sesión</button>
     </div>
   </div>
 </header>
@@ -964,7 +974,7 @@ function doGet() {
     const badge = document.getElementById('role-badge');
     const btnLogin = document.getElementById('btn-login-admin');
     if (badge) {
-      badge.textContent = isAdmin ? '🛡️ Modo: Administrador' : '👤 Modo: Operador';
+      badge.textContent = isAdmin ? '🛡️ Administrador' : '👤 Operador';
       badge.className = 'status-pill ' + (isAdmin ? 'pill-admin' : 'pill-op');
     }
     if (btnLogin) {
@@ -1483,11 +1493,17 @@ function doGet() {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('tab-' + id).classList.add('active');
-    btn.classList.add('active');
+    if (btn) btn.classList.add('active');
     if (id === 'reporte') renderReporte();
     if (id === 'historial') renderHistorial();
   }
-  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function openModal(id) {
+    if ((id === 'modal-sheets' || id === 'modal-reset-contador') && currentRole !== 'ADMIN') {
+      showToast('Acceso restringido: solo para Administrador.', 'error');
+      return;
+    }
+    document.getElementById(id).classList.add('open');
+  }
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
   /* ---- INIT ---- */
