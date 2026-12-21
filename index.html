@@ -486,7 +486,7 @@
       .kpi .lbl { font-size: 0.74rem; }
 
       table { min-width: 920px; font-size: 0.8rem; }
-      #tabla-servicios, #tabla-unidades, #tabla-telefonos { min-width: 100%; }
+      #tabla-servicios, #tabla-unidades, #tabla-telefonos, #tabla-empresas { min-width: 100%; }
 
       .modal-backdrop { padding: 10px; align-items: flex-end; }
       .modal { width: 100%; max-height: 92vh; padding: 16px 14px; border-radius: 14px 14px 10px 10px; }
@@ -562,24 +562,24 @@
                 <option value="">Seleccionar...</option>
                 <option value="VENEMERGENCIA">VENEMERGENCIA</option>
                 <option value="GNO 911">GNO 911</option>
-		<option value="ATENMEDI">ATENMEDI</option>
-		<option value="MEDICALVITAL">MEDICALVITAL</option>
-		<option value="GESTIÓN SALUD">GESTIÓN SALUD</option>
-		<option value="TELEMEDI">TELEMEDI</option>
-		<option value="RAPIDMEDI">RAPIDMEDI</option>
-		<option value="VITALES BOLIPUERTO">VITALE BOLIPUERTO</option>
-		<option value="VITALES PDVSA">VITALES PDVSA</option>
-		<option value="REDIPLAN">REDIPLAN</option>
-		<option value="HOTEL MARGARITA VILLAGE">HOTEL MARGARITA VILLAGE</option>
-		<option value="ATM GLOBAL">ATM GLOBAL</option>
-		<option value="VENEPROTECCIÓN 365 C.A">VENEPROTECCIÓN 365 C.A.</option>
-		<option value="QSA">QSA</option>
-		<option value="FRAGOSA">FRAGOSA</option>
-		<option value="DMG">DMG</option>
-		<option value="FASTMED">FASTMED</option>
-		<option value="L&L TOURS">L&L TOURS</option>
-		<option value="HOTEL LD PLUS">HOTEL LD PLUS</option>
-		<option value="SERVIEMPRESAS">SERVIEMPRESAS</option>
+                <option value="ATENMEDI">ATENMEDI</option>
+                <option value="MEDICALVITAL">MEDICALVITAL</option>
+                <option value="GESTIÓN SALUD">GESTIÓN SALUD</option>
+                <option value="TELEMEDI">TELEMEDI</option>
+                <option value="RAPIDMEDI">RAPIDMEDI</option>
+                <option value="VITALES BOLIPUERTO">VITALE BOLIPUERTO</option>
+                <option value="VITALES PDVSA">VITALES PDVSA</option>
+                <option value="REDIPLAN">REDIPLAN</option>
+                <option value="HOTEL MARGARITA VILLAGE">HOTEL MARGARITA VILLAGE</option>
+                <option value="ATM GLOBAL">ATM GLOBAL</option>
+                <option value="VENEPROTECCIÓN 365 C.A">VENEPROTECCIÓN 365 C.A.</option>
+                <option value="QSA">QSA</option>
+                <option value="FRAGOSA">FRAGOSA</option>
+                <option value="DMG">DMG</option>
+                <option value="FASTMED">FASTMED</option>
+                <option value="L&L TOURS">L&L TOURS</option>
+                <option value="HOTEL LD PLUS">HOTEL LD PLUS</option>
+                <option value="SERVIEMPRESAS">SERVIEMPRESAS</option>
                 <option value="Paciente Afiliado">Paciente Afiliado</option>
                 <option value="Paciente No Afiliado">Paciente No Afiliado</option>
               </select>
@@ -624,24 +624,23 @@
               <select id="tipoServicio" onchange="updatePreview()">
                 <option value="">Seleccionar servicio...</option>
                 <option value="AMD">AMD</option>
-		<option value="AMD ESPECIALISTA">AMD ESPECIALISTA</option>
-		<option value="TLD">TLD</option>
-		<option value="TRE">TRE</option>
-		<option value="CÓDIGO ROJO">CÓDIGO ROJO</option>
-		<option value="RX DOMICILIO">RX DOMICILIO</option>
-		<option value="TOMA DE MUESTRA A DOMICILIO">TOMA DE MUESTRA A DOMICILIO</option>
-		<option value="EKG DOMICILIO">EKG DOMICILIO</option>
-		<option value="SERVICIO ENFERMERÍA DOMICILIO">SERVICIO ENFERMERÍA DOMICILIO</option>
-		<option value="HOME CARE">HOME CARE</option>
-		<option value="ADMINISTRACIÓN TTO DOMICILIO">ADMINISTRACIÓN TTO DOMICILIO</option>
-		<option value="ALQUILER DE OXIGENO">ALQUILER DE OXIGENO</option>
-		<option value="RECARGA DE OXIGENO">RECARGA DE OXIGENO</option>
-		<option value="ALQUILER DE CAMA CLÍNICA MANUAL">ALQUILER DE CAMA CLÍNICA MANUAL</option>
-		<option value="ALQUILER DE CAMA CLÍNICA ELECTRICA">ALQUILER DE CAMA CLÍNICA ELECTRICA</option>
-		<option value="ECOGRAFIA DOMICILIO">ECOGRAFIA DOMICILIO</option>
-		<option value="DILIGENCIA">DILIGENCIA</option>
-		<option value="GESTIÓN SST">GESTIÓN SST</option>
-		                
+                <option value="AMD ESPECIALISTA">AMD ESPECIALISTA</option>
+                <option value="TLD">TLD</option>
+                <option value="TRE">TRE</option>
+                <option value="CÓDIGO ROJO">CÓDIGO ROJO</option>
+                <option value="RX DOMICILIO">RX DOMICILIO</option>
+                <option value="TOMA DE MUESTRA A DOMICILIO">TOMA DE MUESTRA A DOMICILIO</option>
+                <option value="EKG DOMICILIO">EKG DOMICILIO</option>
+                <option value="SERVICIO ENFERMERÍA DOMICILIO">SERVICIO ENFERMERÍA DOMICILIO</option>
+                <option value="HOME CARE">HOME CARE</option>
+                <option value="ADMINISTRACIÓN TTO DOMICILIO">ADMINISTRACIÓN TTO DOMICILIO</option>
+                <option value="ALQUILER DE OXIGENO">ALQUILER DE OXIGENO</option>
+                <option value="RECARGA DE OXIGENO">RECARGA DE OXIGENO</option>
+                <option value="ALQUILER DE CAMA CLÍNICA MANUAL">ALQUILER DE CAMA CLÍNICA MANUAL</option>
+                <option value="ALQUILER DE CAMA CLÍNICA ELECTRICA">ALQUILER DE CAMA CLÍNICA ELECTRICA</option>
+                <option value="ECOGRAFIA DOMICILIO">ECOGRAFIA DOMICILIO</option>
+                <option value="DILIGENCIA">DILIGENCIA</option>
+                <option value="GESTIÓN SST">GESTIÓN SST</option>
               </select>
             </div>
 
@@ -756,9 +755,15 @@
         </div>
       </div>
 
-      <div class="card">
-        <h2>📱 Discriminado por Línea Telefónica</h2>
-        <div class="table-wrap"><table id="tabla-telefonos"></table></div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>📱 Discriminado por Línea Telefónica</h2>
+          <div class="table-wrap"><table id="tabla-telefonos"></table></div>
+        </div>
+        <div class="card">
+          <h2>🏢 Discriminado por Empresa / Tipo de Paciente</h2>
+          <div class="table-wrap"><table id="tabla-empresas"></table></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1457,6 +1462,7 @@ function doGet() {
     fillTable('tabla-servicios', 'Tipo de Servicio', countBy(data, 'tipoServicio'));
     fillTable('tabla-unidades', 'Unidad', countBy(data, 'unidad'));
     fillTable('tabla-telefonos', 'Línea Telefónica', countBy(data, 'telefono'));
+    fillTable('tabla-empresas', 'Empresa / Tipo de Paciente', countBy(data, 'empresaPaciente'));
   }
 
   function buildResumenText() {
@@ -1481,6 +1487,8 @@ function doGet() {
     countBy(data, 'unidad').forEach(([k, v]) => lines.push(`• ${k}: ${v}`));
     lines.push(``, `*Por Línea Telefónica:*`);
     countBy(data, 'telefono').forEach(([k, v]) => lines.push(`• ${k}: ${v}`));
+    lines.push(``, `*Por Empresa / Tipo de Paciente:*`);
+    countBy(data, 'empresaPaciente').forEach(([k, v]) => lines.push(`• ${k}: ${v}`));
     return lines.join('\n');
   }
   function enviarResumenWhatsApp() {
