@@ -720,6 +720,10 @@
           <input type="checkbox" id="reporte-todas-fechas" onchange="renderReporte()" />
           Ver todas las fechas
         </label>
+        <label class="toggle-label" for="reporte-turno-7a7">
+          <input type="checkbox" id="reporte-turno-7a7" onchange="renderReporte()" />
+          Turno 24h (7:00 AM a 7:00 AM)
+        </label>
         <span id="reporte-contador-info" style="font-weight:600;">Mostrando 0 de 0 registros totales</span>
       </div>
 
@@ -1290,6 +1294,25 @@ function doGet() {
   }
 
   /* ---- REPORTE DIARIO ---- */
+  function addDaysISO(isoDate, days) {
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    dt.setDate(dt.getDate() + days);
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  }
+
+  function getHourMinuteTuple(horaStr) {
+    if (!horaStr) return [0, 0];
+    const s = String(horaStr).trim().toLowerCase();
+    const m = s.match(/(\d{1,2}):(\d{2})/);
+    if (!m) return [0, 0];
+    let h = parseInt(m[1], 10);
+    const min = parseInt(m[2], 10);
+    if (s.includes('p') && h < 12) h += 12;
+    if (s.includes('a') && h === 12) h = 0;
+    return [h, min];
+  }
+
   function getFilteredByDate() {
     const chkAll = document.getElementById('reporte-todas-fechas');
     if (chkAll && chkAll.checked) {
@@ -1297,6 +1320,21 @@ function doGet() {
     }
     const fechaInput = document.getElementById('reporte-fecha');
     const fecha = normalizeDateISO(fechaInput ? fechaInput.value : '') || todayISO();
+    const chkTurno = document.getElementById('reporte-turno-7a7');
+
+    if (chkTurno && chkTurno.checked) {
+      const fechaSig = addDaysISO(fecha, 1);
+      return registros.filter(r => {
+        const rf = normalizeDateISO(r.fecha);
+        const [h, min] = getHourMinuteTuple(r.hora);
+        const totalMin = h * 60 + min;
+        const startMin = 7 * 60; // 07:00
+        if (rf === fecha) return totalMin >= startMin;
+        if (rf === fechaSig) return totalMin < startMin;
+        return false;
+      });
+    }
+
     return registros.filter(r => normalizeDateISO(r.fecha) === fecha);
   }
   function countBy(arr, key) {
@@ -1310,15 +1348,23 @@ function doGet() {
   function renderReporte() {
     const data = getFilteredByDate();
     const chkAll = document.getElementById('reporte-todas-fechas');
+    const chkTurno = document.getElementById('reporte-turno-7a7');
     const fechaInput = document.getElementById('reporte-fecha');
     if (fechaInput && chkAll) {
       fechaInput.disabled = chkAll.checked;
     }
+    if (chkTurno && chkAll) {
+      chkTurno.disabled = chkAll.checked;
+    }
     const infoEl = document.getElementById('reporte-contador-info');
     if (infoEl) {
-      const labelFecha = (chkAll && chkAll.checked)
-        ? 'todas las fechas'
-        : (normalizeDateISO(fechaInput ? fechaInput.value : '') || todayISO());
+      const baseFecha = normalizeDateISO(fechaInput ? fechaInput.value : '') || todayISO();
+      let labelFecha = baseFecha;
+      if (chkAll && chkAll.checked) {
+        labelFecha = 'todas las fechas';
+      } else if (chkTurno && chkTurno.checked) {
+        labelFecha = `turno ${baseFecha} 07:00 → ${addDaysISO(baseFecha, 1)} 07:00`;
+      }
       infoEl.textContent = `Mostrando ${data.length} de ${registros.length} registros totales (${labelFecha})`;
     }
     const amb = data.filter(r => (r.unidad || '').startsWith('Ambulancia')).length;
@@ -1348,8 +1394,16 @@ function doGet() {
 
   function buildResumenText() {
     const fecha = document.getElementById('reporte-fecha').value || todayISO();
+    const chkAll = document.getElementById('reporte-todas-fechas');
+    const chkTurno = document.getElementById('reporte-turno-7a7');
+    let labelPeriodo = `📅 Fecha: ${fecha}`;
+    if (chkAll && chkAll.checked) {
+      labelPeriodo = `📅 Periodo: Todas las fechas`;
+    } else if (chkTurno && chkTurno.checked) {
+      labelPeriodo = `📅 Turno 24h: ${fecha} 07:00 AM → ${addDaysISO(fecha, 1)} 07:00 AM`;
+    }
     const data = getFilteredByDate();
-    const lines = [`📊 *REPORTE DIARIO INSULARMED*`, `📅 Fecha: ${fecha}`, `🔢 *Total Servicios:* ${data.length}`, ``, `*Por Tipo de Servicio:*`];
+    const lines = [`📊 *REPORTE DIARIO INSULARMED*`, labelPeriodo, `🔢 *Total Servicios:* ${data.length}`, ``, `*Por Tipo de Servicio:*`];
     countBy(data, 'tipoServicio').forEach(([k, v]) => lines.push(`• ${k}: ${v}`));
     lines.push(``, `*Por Unidad:*`);
     countBy(data, 'unidad').forEach(([k, v]) => lines.push(`• ${k}: ${v}`));
@@ -1357,7 +1411,9 @@ function doGet() {
     countBy(data, 'telefono').forEach(([k, v]) => lines.push(`• ${k}: ${v}`));
     return lines.join('\n');
   }
-  function enviarResumenWhatsApp() { abrirWhatsApp(buildResumenText()); }
+  function enviarResumenWhatsApp() {
+    abrirWhatsApp(buildResumenText());
+  }
   function copiarResumen() {
     copyTextSafe(buildResumenText(), 'Resumen diario copiado.');
   }
@@ -1410,11 +1466,16 @@ function doGet() {
         <td>${escapeHtml(Array.isArray(r.enSede) ? r.enSede.join(', ') : (r.enSede || '-'))}</td>
         <td>${escapeHtml(r.telefono || '-')}</td>
         <td class="no-print" style="white-space:nowrap;">
-          <button type="button" class="btn btn-wa" style="padding:5px 8px;" title="Reenviar por WhatsApp" onclick='abrirWhatsApp(formatTicketText(${JSON.stringify(r)}))'>📲</button>
+          <button type="button" class="btn btn-wa" style="padding:5px 8px;" title="Reenviar por WhatsApp" onclick="reenviarWhatsApp(${idx})">📲</button>
           <button type="button" class="btn btn-red admin-only" style="padding:5px 8px;" title="Eliminar (Solo Admin)" onclick="eliminarRegistro(${idx})">🗑️</button>
         </td>
       </tr>
     `).join('');
+  }
+  function reenviarWhatsApp(index) {
+    const r = registros[index];
+    if (!r) return;
+    abrirWhatsApp(formatTicketText(r));
   }
   function eliminarRegistro(index) {
     if (currentRole !== 'ADMIN') {
