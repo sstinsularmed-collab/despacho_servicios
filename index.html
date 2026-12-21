@@ -52,7 +52,7 @@
       z-index: 50;
     }
     .header-inner {
-      max-width: 1200px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -85,10 +85,18 @@
     .brand-text h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.2px; }
     .brand-text p { font-size: 0.8rem; opacity: 0.9; }
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sync-meta {
+      font-size: 0.72rem;
+      opacity: 0.9;
+      background: rgba(255,255,255,0.12);
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
 
     /* TABS */
     .tabs {
-      max-width: 1200px;
+      max-width: 1280px;
       margin: 16px auto 0;
       padding: 0 16px;
       display: flex;
@@ -113,7 +121,7 @@
     }
 
     /* LAYOUT */
-    .container { max-width: 1200px; margin: 16px auto; padding: 0 16px; }
+    .container { max-width: 1280px; margin: 16px auto; padding: 0 16px; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
     .grid-2 {
@@ -243,6 +251,7 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--blue-dark); color: var(--white); }
@@ -298,8 +307,8 @@
     .kpi .num { font-size: 1.55rem; font-weight: 800; color: var(--blue-dark); }
     .kpi .lbl { font-size: 0.8rem; color: var(--gray-500); font-weight: 600; }
 
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td {
       padding: 9px 10px;
       border-bottom: 1px solid var(--gray-200);
@@ -334,7 +343,7 @@
     .modal {
       background: var(--white);
       border-radius: var(--radius);
-      max-width: 760px;
+      max-width: 780px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
@@ -346,10 +355,11 @@
       color: #E2E8F0;
       padding: 12px;
       border-radius: 8px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       overflow-x: auto;
       margin-top: 10px;
-      max-height: 260px;
+      max-height: 280px;
+      line-height: 1.4;
     }
 
     /* TOAST */
@@ -361,7 +371,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-width: 340px;
+      max-width: 350px;
     }
     .toast {
       background: var(--blue-dark);
@@ -393,60 +403,22 @@
 
     /* ==================== RESPONSIVE: TABLETS (<= 1024px) ==================== */
     @media (max-width: 1024px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-        gap: 16px;
-      }
-      .kpi-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .table-wrap {
-        -webkit-overflow-scrolling: touch;
-      }
+      .grid-2 { grid-template-columns: 1fr; gap: 16px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     /* ==================== RESPONSIVE: SMARTPHONES (<= 640px) ==================== */
     @media (max-width: 640px) {
-      body {
-        padding-bottom: 28px;
-      }
-      header {
-        padding: 12px 14px;
-        position: static;
-      }
-      .header-inner {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-      }
-      .logo-wrap {
-        width: 44px;
-        height: 44px;
-      }
-      .brand-text h1 {
-        font-size: 1rem;
-        line-height: 1.2;
-      }
-      .brand-text p {
-        font-size: 0.75rem;
-      }
-      .header-actions {
-        width: 100%;
-        justify-content: flex-start;
-        gap: 6px;
-      }
-      .header-actions .btn {
-        flex: 1 1 auto;
-        min-height: 40px;
-        font-size: 0.8rem;
-        padding: 8px 10px;
-      }
-      #sheet-status {
-        width: 100%;
-        text-align: center;
-      }
+      body { padding-bottom: 28px; }
+      header { padding: 12px 14px; position: static; }
+      .header-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .logo-wrap { width: 44px; height: 44px; }
+      .brand-text h1 { font-size: 1rem; line-height: 1.2; }
+      .brand-text p { font-size: 0.75rem; }
+      .header-actions { width: 100%; justify-content: flex-start; gap: 6px; }
+      .header-actions .btn { flex: 1 1 auto; min-height: 40px; font-size: 0.8rem; padding: 8px 10px; }
+      #sheet-status, .sync-meta { width: 100%; text-align: center; }
 
-      /* Pestañas en barra horizontal deslizable */
       .tabs {
         margin: 12px auto 0;
         padding: 0 12px 6px;
@@ -455,132 +427,42 @@
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
       }
-      .tabs::-webkit-scrollbar {
-        display: none;
-      }
-      .tab-btn {
-        flex: 0 0 auto;
-        white-space: nowrap;
-        min-height: 44px;
-        padding: 10px 14px;
-        font-size: 0.86rem;
-      }
+      .tabs::-webkit-scrollbar { display: none; }
+      .tab-btn { flex: 0 0 auto; white-space: nowrap; min-height: 44px; padding: 10px 14px; font-size: 0.86rem; }
 
-      /* Contenedor y tarjetas más amplias en móvil */
-      .container {
-        margin: 10px auto;
-        padding: 0 10px;
-      }
-      .card {
-        padding: 14px 12px;
-        margin-bottom: 12px;
-      }
-      .card h2 {
-        font-size: 0.98rem;
-        margin-bottom: 12px;
-      }
-      .card h2 .btn {
-        width: 100%;
-        min-height: 42px;
-      }
+      .container { margin: 10px auto; padding: 0 10px; }
+      .card { padding: 14px 12px; margin-bottom: 12px; }
+      .card h2 { font-size: 0.98rem; margin-bottom: 12px; }
+      .card h2 .btn { width: 100%; min-height: 42px; }
 
-      /* Evitar zoom automático en iOS/Android y mejorar área táctil */
-      input[type="text"],
-      input[type="date"],
-      select {
+      input[type="text"], input[type="date"], select {
         font-size: 16px;
         min-height: 44px;
         padding: 10px 12px;
       }
+      .chip-input-row { flex-direction: column; gap: 8px; }
+      .chip-input-row .btn { width: 100%; min-height: 44px; }
+      .chip { padding: 6px 12px; font-size: 0.85rem; }
+      .chip button { font-size: 1.1rem; padding: 0 4px; }
 
-      /* Fila de chips (Tripulación / En Sede / URL Sheets) */
-      .chip-input-row {
-        flex-direction: column;
-        gap: 8px;
-      }
-      .chip-input-row .btn {
-        width: 100%;
-        min-height: 44px;
-      }
-      .chip {
-        padding: 6px 12px;
-        font-size: 0.85rem;
-      }
-      .chip button {
-        font-size: 1.1rem;
-        padding: 0 4px;
-      }
+      .btn-row { flex-direction: column; gap: 8px; }
+      .btn-row .btn { width: 100%; min-height: 44px; font-size: 0.92rem; }
 
-      /* Botones principales a ancho completo */
-      .btn-row {
-        flex-direction: column;
-        gap: 8px;
-      }
-      .btn-row .btn {
-        width: 100%;
-        min-height: 44px;
-        font-size: 0.92rem;
-      }
+      #tab-reporte h2 .no-print { width: 100%; flex-direction: column; align-items: stretch !important; }
+      #reporte-fecha, #buscar-historial { width: 100% !important; max-width: 100% !important; }
 
-      /* Controles del reporte diario */
-      #tab-reporte h2 .no-print {
-        width: 100%;
-        flex-direction: column;
-        align-items: stretch !important;
-      }
-      #reporte-fecha,
-      #buscar-historial {
-        width: 100% !important;
-        max-width: 100% !important;
-      }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .kpi { padding: 12px 10px; }
+      .kpi .num { font-size: 1.35rem; }
+      .kpi .lbl { font-size: 0.74rem; }
 
-      /* KPIs y tablas deslizables */
-      .kpi-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-      }
-      .kpi {
-        padding: 12px 10px;
-      }
-      .kpi .num {
-        font-size: 1.35rem;
-      }
-      .kpi .lbl {
-        font-size: 0.74rem;
-      }
-      .table-wrap {
-        -webkit-overflow-scrolling: touch;
-        border-radius: 8px;
-      }
-      table {
-        min-width: 580px;
-        font-size: 0.8rem;
-      }
-      #tabla-servicios,
-      #tabla-unidades,
-      #tabla-telefonos {
-        min-width: 100%;
-      }
+      table { min-width: 920px; font-size: 0.8rem; }
+      #tabla-servicios, #tabla-unidades, #tabla-telefonos { min-width: 100%; }
 
-      /* Modales adaptados a móvil */
-      .modal-backdrop {
-        padding: 10px;
-        align-items: flex-end;
-      }
-      .modal {
-        width: 100%;
-        max-height: 92vh;
-        padding: 16px 14px;
-        border-radius: 14px 14px 10px 10px;
-      }
+      .modal-backdrop { padding: 10px; align-items: flex-end; }
+      .modal { width: 100%; max-height: 92vh; padding: 16px 14px; border-radius: 14px 14px 10px 10px; }
 
-      /* Toast centrado en parte inferior */
-      #toast-container {
-        left: 12px;
-        right: 12px;
-        bottom: 12px;
-        max-width: none;
-      }
+      #toast-container { left: 12px; right: 12px; bottom: 12px; max-width: none; }
     }
   </style>
 </head>
@@ -602,16 +484,17 @@
     </div>
     <div class="header-actions no-print">
       <span id="sheet-status" class="status-pill pill-warn">Sheets: Sin configurar</span>
+      <span id="last-sync" class="sync-meta">Últ. sinc.: —</span>
       <button type="button" class="btn btn-red" onclick="openModal('modal-reset-contador')">🔄 Resetear Contador</button>
-      <button class="btn btn-outline-white" onclick="openModal('modal-sheets')">⚙️ Google Sheets / Código</button>
+      <button type="button" class="btn btn-outline-white" onclick="openModal('modal-sheets')">⚙️ Google Sheets / Código</button>
     </div>
   </div>
 </header>
 
 <div class="tabs no-print">
-  <button class="tab-btn active" onclick="switchTab('nuevo', this)">🚑 Nuevo Ticket</button>
-  <button class="tab-btn" onclick="switchTab('reporte', this)">📊 Reporte Diario</button>
-  <button class="tab-btn" onclick="switchTab('historial', this)">🗂️ Historial de Despachos</button>
+  <button type="button" class="tab-btn active" onclick="switchTab('nuevo', this)">🚑 Nuevo Ticket</button>
+  <button type="button" class="tab-btn" onclick="switchTab('reporte', this)">📊 Reporte Diario</button>
+  <button type="button" class="tab-btn" onclick="switchTab('historial', this)">🗂️ Historial de Despachos</button>
 </div>
 
 <div class="container">
@@ -792,11 +675,11 @@
         <span>📊 Reporte Diario de Servicios Despachados</span>
         <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <input type="date" id="reporte-fecha" onchange="renderReporte()" style="width:auto;" />
-          <button class="btn btn-primary" onclick="sincronizarDesdeSheets()">🔄 Sincronizar Sheets</button>
-          <button class="btn btn-wa" onclick="enviarResumenWhatsApp()">📲 Enviar Resumen</button>
-          <button class="btn btn-secondary" onclick="copiarResumen()">📋 Copiar Resumen</button>
-          <button class="btn btn-secondary" onclick="exportarCSV()">⬇️ Exportar CSV</button>
-          <button class="btn btn-red" onclick="window.print()">🖨️ Imprimir / PDF</button>
+          <button type="button" class="btn btn-primary" onclick="sincronizarDesdeSheets(false)">🔄 Sincronizar Sheets</button>
+          <button type="button" class="btn btn-wa" onclick="enviarResumenWhatsApp()">📲 Enviar Resumen</button>
+          <button type="button" class="btn btn-secondary" onclick="copiarResumen()">📋 Copiar Resumen</button>
+          <button type="button" class="btn btn-secondary" onclick="exportarCSV()">⬇️ Exportar CSV</button>
+          <button type="button" class="btn btn-red" onclick="window.print()">🖨️ Imprimir / PDF</button>
         </div>
       </h2>
 
@@ -825,7 +708,7 @@
     <div class="card">
       <h2>
         <span>🗂️ Historial de Despachos</span>
-        <input type="text" id="buscar-historial" placeholder="Buscar por orden, ticket aseguradora, paciente, unidad..." oninput="renderHistorial()" style="max-width:340px;" />
+        <input type="text" id="buscar-historial" placeholder="Buscar por orden, ticket aseguradora, paciente, diagnóstico, unidad..." oninput="renderHistorial()" style="max-width:360px;" />
       </h2>
       <div class="table-wrap">
         <table>
@@ -835,8 +718,12 @@
               <th>N° Orden</th>
               <th>Ticket Aseg.</th>
               <th>Paciente</th>
+              <th>Sexo</th>
+              <th>Edad</th>
+              <th>Diagnóstico</th>
               <th>Unidad</th>
               <th>Servicio</th>
+              <th>Ubicación</th>
               <th>Tripulación</th>
               <th>En Sede</th>
               <th>Teléfono</th>
@@ -856,17 +743,17 @@
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <h2 style="color:var(--blue-dark); font-size:1.1rem;">⚙️ Enlace con Google Sheets (Apps Script)</h2>
-      <button class="btn btn-secondary" onclick="closeModal('modal-sheets')">✖</button>
+      <button type="button" class="btn btn-secondary" onclick="closeModal('modal-sheets')">✖</button>
     </div>
 
     <label for="sheets-url">URL de la Aplicación Web (termina en <code>/exec</code>):</label>
     <div class="chip-input-row" style="margin-bottom:12px;">
       <input type="text" id="sheets-url" placeholder="https://script.google.com/macros/s/.../exec" />
-      <button class="btn btn-primary" onclick="guardarUrlSheets()">💾 Guardar URL</button>
+      <button type="button" class="btn btn-primary" onclick="guardarUrlSheets()">💾 Guardar URL</button>
     </div>
 
     <p style="font-size:0.84rem; color:var(--gray-700);">
-      Copia este código en <b>Extensiones → Apps Script</b> de tu hoja de Google Sheets, ejecuta <code>inicializarHoja()</code> una vez, y luego publícalo como <b>Aplicación web</b> (<i>Ejecutar como: Yo</i> / <i>Acceso: Cualquier persona</i>).
+      Copia este código en <b>Extensiones → Apps Script</b> de tu hoja de Google Sheets, ejecuta <code>inicializarHoja()</code> una vez, y luego publícalo como <b>Aplicación web</b> (<i>Ejecutar como: Yo</i> / <i>Acceso: Cualquier persona</i>). Este script usa <code>LockService</code> para asignar el correlativo <code>ORD-XXXX</code> en el servidor y evitar duplicados cuando varios dispositivos guardan a la vez.
     </p>
     <pre class="code-box" id="apps-script-code">const NOMBRE_HOJA = 'Despachos';
 
@@ -887,25 +774,49 @@ function inicializarHoja() {
   hoja.autoResizeColumns(1, encabezados.length);
 }
 
+function obtenerSiguienteOrden_(hoja) {
+  const lastRow = hoja.getLastRow();
+  if (lastRow &lt;= 1) return 'ORD-0001';
+  const valores = hoja.getRange(2, 3, lastRow - 1, 1).getValues();
+  let maxNum = 0;
+  for (let i = 0; i &lt; valores.length; i++) {
+    const match = String(valores[i][0] || '').match(/(\d+)$/);
+    if (match) {
+      const n = parseInt(match[1], 10);
+      if (n &gt; maxNum) maxNum = n;
+    }
+  }
+  return 'ORD-' + String(maxNum + 1).padStart(4, '0');
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  lock.waitLock(15000);
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
     let hoja = ss.getSheetByName(NOMBRE_HOJA);
     if (!hoja) { inicializarHoja(); hoja = ss.getSheetByName(NOMBRE_HOJA); }
     const datos = JSON.parse(e.postData.contents);
+    const ordenAsignada = obtenerSiguienteOrden_(hoja);
+    const fecha = datos.fecha || Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+    const hora = datos.hora || Utilities.formatDate(new Date(), tz, 'HH:mm');
     const trip = Array.isArray(datos.tripulacion) ? datos.tripulacion.join(', ') : (datos.tripulacion || '');
     const sede = Array.isArray(datos.enSede) ? datos.enSede.join(', ') : (datos.enSede || '');
+
     hoja.appendRow([
-      datos.fecha || '', datos.hora || '', datos.orden || '', datos.ticketAseguradora || '',
+      fecha, hora, ordenAsignada, datos.ticketAseguradora || '',
       datos.paciente || '', datos.sexo || '', datos.edad || '', datos.diagnostico || '',
       datos.unidad || '', datos.tipoServicio || '', datos.ubicacion || '',
       trip, sede, datos.telefono || ''
     ]);
-    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, orden: ordenAsignada }))
+      .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
   } finally {
     lock.releaseLock();
   }
@@ -915,11 +826,19 @@ function doGet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
   const hoja = ss.getSheetByName(NOMBRE_HOJA);
-  if (!hoja) return ContentService.createTextOutput(JSON.stringify({ ok: true, registros: [] })).setMimeType(ContentService.MimeType.JSON);
+  if (!hoja) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, registros: [] }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
   const valores = hoja.getDataRange().getValues();
-  if (valores.length <= 1) return ContentService.createTextOutput(JSON.stringify({ ok: true, registros: [] })).setMimeType(ContentService.MimeType.JSON);
+  if (valores.length &lt;= 1) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, registros: [] }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
   const registros = valores.slice(1).map(f => ({
-    fecha: f[0] ? Utilities.formatDate(new Date(f[0]), tz, 'yyyy-MM-dd') : '',
+    fecha: f[0] instanceof Date ? Utilities.formatDate(f[0], tz, 'yyyy-MM-dd') : (f[0] ? String(f[0]).slice(0, 10) : ''),
     hora: f[1] instanceof Date ? Utilities.formatDate(f[1], tz, 'HH:mm') : String(f[1] || ''),
     orden: String(f[2] || ''),
     ticketAseguradora: String(f[3] || ''),
@@ -934,10 +853,12 @@ function doGet() {
     enSede: String(f[12] || '').split(',').map(s => s.trim()).filter(Boolean),
     telefono: String(f[13] || '')
   }));
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, registros })).setMimeType(ContentService.MimeType.JSON);
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, registros }))
+    .setMimeType(ContentService.MimeType.JSON);
 }</pre>
     <div class="btn-row">
-      <button class="btn btn-secondary" onclick="copiarCodigoScript()">📋 Copiar Código Apps Script</button>
+      <button type="button" class="btn btn-secondary" onclick="copiarCodigoScript()">📋 Copiar Código Apps Script</button>
       <button type="button" class="btn btn-red" onclick="closeModal('modal-sheets'); openModal('modal-reset-contador');">🔄 Resetear Contador</button>
     </div>
   </div>
@@ -948,10 +869,10 @@ function doGet() {
   <div class="modal" style="max-width:440px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <h2 style="color:var(--red); font-size:1.05rem;">🔄 Resetear Contador de Órdenes</h2>
-      <button class="btn btn-secondary" onclick="closeModal('modal-reset-contador')">✖</button>
+      <button type="button" class="btn btn-secondary" onclick="closeModal('modal-reset-contador')">✖</button>
     </div>
     <p style="font-size:0.88rem; color:var(--gray-700); margin-bottom:14px;">
-      Esta acción reiniciará el correlativo automático a <b>ORD-0001</b> y borrará los registros locales de prueba guardados en este navegador.
+      Esta acción reiniciará el correlativo automático a <b>ORD-0001</b> y borrará los registros locales guardados en este navegador.
     </p>
     <p style="font-size:0.8rem; color:var(--gray-500); margin-bottom:16px;">
       Nota: No modifica las filas que ya estén guardadas en Google Sheets.
@@ -969,12 +890,21 @@ function doGet() {
 <script>
   const STORAGE_KEY = 'insularmed_despachos_v3';
   const URL_KEY = 'insularmed_sheets_url';
+  // Pega aquí tu URL /exec si deseas dejarla preconfigurada para todos los dispositivos
+  const DEFAULT_SHEETS_URL = '';
 
-  let registros = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').map(r => ({
-    ...r,
-    fecha: normalizeDateISO(r.fecha) || todayISO()
-  }));
+  let registros = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    registros = Array.isArray(raw) ? raw.map(r => ({ ...r, fecha: normalizeDateISO(r.fecha) || todayISO() })) : [];
+  } catch (e) {
+    registros = [];
+  }
   const personLists = { tripulacion: [], enSede: [] };
+
+  function getSheetsUrl() {
+    return (localStorage.getItem(URL_KEY) || DEFAULT_SHEETS_URL || '').trim();
+  }
 
   function showToast(msg, type = 'ok') {
     const c = document.getElementById('toast-container');
@@ -1014,9 +944,7 @@ function doGet() {
     const s = String(val).trim();
     if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
     const dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-    if (dmy) {
-      return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
-    }
+    if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
     const parsed = new Date(s);
     if (!isNaN(parsed.getTime())) {
       return parsed.getFullYear() + '-' + String(parsed.getMonth() + 1).padStart(2, '0') + '-' + String(parsed.getDate()).padStart(2, '0');
@@ -1045,7 +973,7 @@ function doGet() {
     showToast('Contador reiniciado a ORD-0001 y registros locales limpiados.', 'info');
   }
   function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   }
 
   /* ---- CHIPS IDÉNTICOS PARA TRIPULACIÓN Y EN SEDE ---- */
@@ -1109,6 +1037,8 @@ function doGet() {
     };
   }
   function formatTicketText(d) {
+    const trip = Array.isArray(d.tripulacion) ? d.tripulacion.join(', ') : (d.tripulacion || '');
+    const sede = Array.isArray(d.enSede) ? d.enSede.join(', ') : (d.enSede || '');
     return [
       `🚑 *DESPACHO INSULARMED*`,
       `━━━━━━━━━━━━━━━━`,
@@ -1121,8 +1051,8 @@ function doGet() {
       `🚑 *Saliendo:* ${d.unidad || '-'}`,
       `🩺 *Tipo de servicios:* ${d.tipoServicio || '-'}`,
       `📍 *Ubicación:* ${d.ubicacion || '-'}`,
-      `👨‍⚕️ *Tripulación:* ${d.tripulacion.length ? d.tripulacion.join(', ') : '-'}`,
-      `🏥 *En Sede:* ${d.enSede.length ? d.enSede.join(', ') : '-'}`,
+      `👨‍⚕️ *Tripulación:* ${trip || '-'}`,
+      `🏥 *En Sede:* ${sede || '-'}`,
       `📱 *Teléfono:* ${d.telefono || '-'}`
     ].join('\n');
   }
@@ -1169,7 +1099,7 @@ function doGet() {
     renderHistorial();
     renderReporte();
 
-    const url = localStorage.getItem(URL_KEY);
+    const url = getSheetsUrl();
     if (url) {
       try {
         await fetch(url, {
@@ -1178,6 +1108,7 @@ function doGet() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(d)
         });
+        setTimeout(() => sincronizarDesdeSheets(true), 1500);
       } catch (err) {
         console.warn('Error enviando a Sheets:', err);
       }
@@ -1300,27 +1231,33 @@ function doGet() {
   function renderHistorial() {
     const q = (document.getElementById('buscar-historial').value || '').toLowerCase();
     const tbody = document.getElementById('historial-body');
-    const list = registros.filter(r => JSON.stringify(r).toLowerCase().includes(q));
+    const list = registros
+      .map((r, idx) => ({ r, idx }))
+      .filter(({ r }) => JSON.stringify(r).toLowerCase().includes(q));
 
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#6B7280;">No hay despachos registrados.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; color:#6B7280;">No hay despachos registrados.</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = list.map((r, i) => `
+    tbody.innerHTML = list.map(({ r, idx }) => `
       <tr>
         <td>${escapeHtml(r.fecha)}<br><small>${escapeHtml(r.hora || '')}</small></td>
         <td><b>${escapeHtml(r.orden)}</b></td>
         <td>${escapeHtml(r.ticketAseguradora || '-')}</td>
         <td>${escapeHtml(r.paciente)}</td>
+        <td>${escapeHtml(r.sexo || '-')}</td>
+        <td>${escapeHtml(r.edad || '-')}</td>
+        <td>${escapeHtml(r.diagnostico || '-')}</td>
         <td>${escapeHtml(r.unidad)}</td>
         <td>${escapeHtml(r.tipoServicio)}</td>
+        <td>${escapeHtml(r.ubicacion || '-')}</td>
         <td>${escapeHtml(Array.isArray(r.tripulacion) ? r.tripulacion.join(', ') : (r.tripulacion || '-'))}</td>
         <td>${escapeHtml(Array.isArray(r.enSede) ? r.enSede.join(', ') : (r.enSede || '-'))}</td>
-        <td>${escapeHtml(r.telefono)}</td>
+        <td>${escapeHtml(r.telefono || '-')}</td>
         <td class="no-print" style="white-space:nowrap;">
-          <button class="btn btn-wa" style="padding:5px 8px;" title="Reenviar por WhatsApp" onclick='abrirWhatsApp(formatTicketText(${JSON.stringify(r)}))'>📲</button>
-          <button class="btn btn-red" style="padding:5px 8px;" title="Eliminar" onclick="eliminarRegistro(${i})">🗑️</button>
+          <button type="button" class="btn btn-wa" style="padding:5px 8px;" title="Reenviar por WhatsApp" onclick='abrirWhatsApp(formatTicketText(${JSON.stringify(r)}))'>📲</button>
+          <button type="button" class="btn btn-red" style="padding:5px 8px;" title="Eliminar" onclick="eliminarRegistro(${idx})">🗑️</button>
         </td>
       </tr>
     `).join('');
@@ -1334,9 +1271,9 @@ function doGet() {
     showToast('Registro eliminado.', 'info');
   }
 
-  /* ---- SHEETS CONFIG ---- */
+  /* ---- SHEETS CONFIG & SINCRONIZACIÓN AUTOMÁTICA ---- */
   function updateSheetsStatus() {
-    const url = localStorage.getItem(URL_KEY);
+    const url = getSheetsUrl();
     const pill = document.getElementById('sheet-status');
     pill.textContent = url ? 'Sheets: Conectado' : 'Sheets: Sin configurar';
     pill.className = url ? 'status-pill pill-ok' : 'status-pill pill-warn';
@@ -1346,27 +1283,40 @@ function doGet() {
     localStorage.setItem(URL_KEY, url);
     updateSheetsStatus();
     closeModal('modal-sheets');
-    showToast(url ? 'URL de Google Sheets guardada.' : 'Google Sheets desvinculado.');
+    if (url) {
+      showToast('URL de Google Sheets guardada. Sincronizando...');
+      sincronizarDesdeSheets(false);
+    } else {
+      showToast('Google Sheets desvinculado.', 'info');
+    }
   }
-  async function sincronizarDesdeSheets() {
-    const url = localStorage.getItem(URL_KEY);
-    if (!url) { openModal('modal-sheets'); return; }
+  async function sincronizarDesdeSheets(silencioso = false) {
+    const url = getSheetsUrl();
+    if (!url) {
+      if (!silencioso) openModal('modal-sheets');
+      return;
+    }
     try {
       const res = await fetch(url);
       const data = await res.json();
-      if (data.ok && Array.isArray(data.registros)) {
+      if (data && data.ok && Array.isArray(data.registros)) {
         registros = data.registros.map(r => ({
           ...r,
           fecha: normalizeDateISO(r.fecha) || todayISO()
         })).reverse();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+        document.getElementById('last-sync').textContent = 'Últ. sinc.: ' + nowTime();
         updatePreview();
         renderHistorial();
         renderReporte();
-        showToast(`Sincronizados ${registros.length} registros desde Google Sheets.`);
+        if (!silencioso) {
+          showToast(`Sincronizados ${registros.length} registros desde Google Sheets.`);
+        }
       }
     } catch (e) {
-      showToast('No se pudo leer desde Google Sheets. Verifica la implementación pública.', 'error');
+      if (!silencioso) {
+        showToast('No se pudo leer desde Google Sheets. Verifica la implementación pública.', 'error');
+      }
     }
   }
   function copiarCodigoScript() {
@@ -1387,13 +1337,21 @@ function doGet() {
 
   /* ---- INIT ---- */
   document.getElementById('reporte-fecha').value = todayISO();
-  document.getElementById('sheets-url').value = localStorage.getItem(URL_KEY) || '';
+  document.getElementById('sheets-url').value = getSheetsUrl();
   renderChips('tripulacion');
   renderChips('enSede');
   updateSheetsStatus();
   updatePreview();
   renderHistorial();
   renderReporte();
+
+  // Sincronización automática al abrir y cada 60 segundos si hay URL configurada
+  if (getSheetsUrl()) {
+    sincronizarDesdeSheets(true);
+  }
+  setInterval(() => {
+    if (getSheetsUrl()) sincronizarDesdeSheets(true);
+  }, 60000);
 </script>
 </body>
 </html>
