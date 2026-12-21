@@ -327,17 +327,36 @@
     }
     .pill-ok { background: #DCFCE7; color: #166534; }
     .pill-warn { background: #FEF9C3; color: #854D0E; }
-
-    /* MODAL */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 45, 91, 0.55);
-      z-index: 100;
+    .pill-admin { background: #FEE2E2; color: #991B1B; }
+    .pill-op { background: rgba(255,255,255,0.2); color: var(--white); border: 1px solid rgba(255,255,255,0.35); }
+    .admin-only { display: none !important; }
+    body.is-admin .admin-only { display: inline-flex !important; }
+    .report-filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      padding: 16px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--blue-light);
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: var(--blue-dark);
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+    .toggle-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      min-height: auto;
+      cursor: pointer;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
@@ -483,10 +502,13 @@
       </div>
     </div>
     <div class="header-actions no-print">
+      <span id="role-badge" class="status-pill pill-op">👤 Modo: Operador</span>
       <span id="sheet-status" class="status-pill pill-warn">Sheets: Sin configurar</span>
       <span id="last-sync" class="sync-meta">Últ. sinc.: —</span>
-      <button type="button" class="btn btn-red" onclick="openModal('modal-reset-contador')">🔄 Resetear Contador</button>
-      <button type="button" class="btn btn-outline-white" onclick="openModal('modal-sheets')">⚙️ Google Sheets / Código</button>
+      <button type="button" id="btn-login-admin" class="btn btn-yellow" onclick="openModal('modal-login')">🔐 Acceso Admin</button>
+      <button type="button" id="btn-logout-admin" class="btn btn-outline-white admin-only" onclick="cerrarSesionAdmin()">🚪 Cerrar sesión Admin</button>
+      <button type="button" class="btn btn-red admin-only" onclick="openModal('modal-reset-contador')">🔄 Resetear Contador</button>
+      <button type="button" class="btn btn-outline-white admin-only" onclick="openModal('modal-sheets')">⚙️ Google Sheets / Código</button>
     </div>
   </div>
 </header>
@@ -683,6 +705,14 @@
         </div>
       </h2>
 
+      <div class="report-filter-bar no-print">
+        <label class="toggle-label" for="reporte-todas-fechas">
+          <input type="checkbox" id="reporte-todas-fechas" onchange="renderReporte()" />
+          Ver todas las fechas
+        </label>
+        <span id="reporte-contador-info" style="font-weight:600;">Mostrando 0 de 0 registros totales</span>
+      </div>
+
       <div class="kpi-grid" id="reporte-kpis"></div>
 
       <div class="grid-2">
@@ -859,8 +889,35 @@ function doGet() {
 }</pre>
     <div class="btn-row">
       <button type="button" class="btn btn-secondary" onclick="copiarCodigoScript()">📋 Copiar Código Apps Script</button>
-      <button type="button" class="btn btn-red" onclick="closeModal('modal-sheets'); openModal('modal-reset-contador');">🔄 Resetear Contador</button>
+      <button type="button" class="btn btn-red admin-only" onclick="closeModal('modal-sheets'); openModal('modal-reset-contador');">🔄 Resetear Contador</button>
     </div>
+  </div>
+</div>
+
+<!-- MODAL INICIO DE SESIÓN ADMIN -->
+<div id="modal-login" class="modal-backdrop">
+  <div class="modal" style="max-width:420px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="color:var(--blue-dark); font-size:1.08rem;">🔐 Acceso de Administrador</h2>
+      <button type="button" class="btn btn-secondary" onclick="closeModal('modal-login')">✖</button>
+    </div>
+    <p style="font-size:0.84rem; color:var(--gray-700); margin-bottom:12px;">
+      Ingresa tus credenciales de <b>ADMIN</b> para habilitar la configuración de Google Sheets, el reseteo del contador y la eliminación de registros.
+    </p>
+    <form onsubmit="iniciarSesion(event)">
+      <div style="margin-bottom:10px;">
+        <label for="login-user">👤 Usuario:</label>
+        <input type="text" id="login-user" autocomplete="username" placeholder="Ej: admin" required />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label for="login-pass">🔑 Contraseña:</label>
+        <input type="password" id="login-pass" autocomplete="current-password" placeholder="••••••••" style="width:100%; padding:9px 11px; border:1px solid var(--gray-300); border-radius:8px; font-size:0.95rem;" required />
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-login')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Ingresar</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -890,13 +947,59 @@ function doGet() {
 <script>
   const STORAGE_KEY = 'insularmed_despachos_v3';
   const URL_KEY = 'insularmed_sheets_url';
+  const ROLE_KEY = 'insularmed_user_role';
   // Pega aquí tu URL /exec si deseas dejarla preconfigurada para todos los dispositivos
   const DEFAULT_SHEETS_URL = '';
 
+  // Usuarios editables para control de acceso por roles
+  const USUARIOS = {
+    admin: { pass: 'insular2026', rol: 'ADMIN' },
+    operador: { pass: 'desp123', rol: 'OPERADOR' }
+  };
+  let currentRole = sessionStorage.getItem(ROLE_KEY) === 'ADMIN' ? 'ADMIN' : 'OPERADOR';
+
+  function applyRoleUI() {
+    const isAdmin = currentRole === 'ADMIN';
+    document.body.classList.toggle('is-admin', isAdmin);
+    const badge = document.getElementById('role-badge');
+    const btnLogin = document.getElementById('btn-login-admin');
+    if (badge) {
+      badge.textContent = isAdmin ? '🛡️ Modo: Administrador' : '👤 Modo: Operador';
+      badge.className = 'status-pill ' + (isAdmin ? 'pill-admin' : 'pill-op');
+    }
+    if (btnLogin) {
+      btnLogin.style.display = isAdmin ? 'none' : 'inline-flex';
+    }
+    renderHistorial();
+  }
+
+  function iniciarSesion(e) {
+    e.preventDefault();
+    const u = (document.getElementById('login-user').value || '').trim().toLowerCase();
+    const p = document.getElementById('login-pass').value || '';
+    const record = USUARIOS[u];
+    if (!record || record.pass !== p) {
+      showToast('Usuario o contraseña incorrectos.', 'error');
+      return;
+    }
+    currentRole = record.rol;
+    sessionStorage.setItem(ROLE_KEY, currentRole);
+    document.getElementById('login-pass').value = '';
+    closeModal('modal-login');
+    applyRoleUI();
+    showToast(currentRole === 'ADMIN' ? 'Sesión de Administrador iniciada.' : 'Sesión en modo Operador.');
+  }
+
+  function cerrarSesionAdmin() {
+    currentRole = 'OPERADOR';
+    sessionStorage.setItem(ROLE_KEY, 'OPERADOR');
+    applyRoleUI();
+    showToast('Sesión Admin cerrada. Volviste a modo Operador.', 'info');
+  }
   let registros = [];
   try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    registros = Array.isArray(raw) ? raw.map(r => ({ ...r, fecha: normalizeDateISO(r.fecha) || todayISO() })) : [];
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (Array.isArray(saved)) registros = saved;
   } catch (e) {
     registros = [];
   }
@@ -941,10 +1044,30 @@ function doGet() {
   }
   function normalizeDateISO(val) {
     if (!val) return '';
+    if (val instanceof Date && !isNaN(val.getTime())) {
+      return val.getFullYear() + '-' + String(val.getMonth() + 1).padStart(2, '0') + '-' + String(val.getDate()).padStart(2, '0');
+    }
     const s = String(val).trim();
-    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-    const dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-    if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+    if (!s) return '';
+    // YYYY-MM-DD o timestamp ISO con T o espacio
+    const iso = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T\s].*)?$/);
+    if (iso) {
+      return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+    }
+    // DD/MM/YYYY o DD-MM-YYYY
+    const dmy = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+    if (dmy) {
+      return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+    }
+    // Mes en español (ej: "21 dic 2026" o "21 de diciembre de 2026")
+    const mesesEs = { ene:1, feb:2, mar:3, abr:4, may:5, jun:6, jul:7, ago:8, sep:9, set:9, oct:10, nov:11, dic:12 };
+    const esMatch = s.toLowerCase().match(/(\d{1,2})\s+(?:de\s+)?([a-záéíóú]{3,})[a-z]*\s+(?:de\s+)?(\d{4})/);
+    if (esMatch) {
+      const mKey = esMatch[2].slice(0, 3);
+      if (mesesEs[mKey]) {
+        return `${esMatch[3]}-${String(mesesEs[mKey]).padStart(2, '0')}-${esMatch[1].padStart(2, '0')}`;
+      }
+    }
     const parsed = new Date(s);
     if (!isNaN(parsed.getTime())) {
       return parsed.getFullYear() + '-' + String(parsed.getMonth() + 1).padStart(2, '0') + '-' + String(parsed.getDate()).padStart(2, '0');
@@ -959,6 +1082,10 @@ function doGet() {
     return 'ORD-' + String(maxNum + 1).padStart(4, '0');
   }
   function resetearContador() {
+    if (currentRole !== 'ADMIN') {
+      showToast('Solo el Administrador puede resetear el contador.', 'error');
+      return;
+    }
     registros = [];
     localStorage.removeItem(STORAGE_KEY);
     personLists.tripulacion = [];
@@ -1154,7 +1281,12 @@ function doGet() {
 
   /* ---- REPORTE DIARIO ---- */
   function getFilteredByDate() {
-    const fecha = normalizeDateISO(document.getElementById('reporte-fecha').value) || todayISO();
+    const chkAll = document.getElementById('reporte-todas-fechas');
+    if (chkAll && chkAll.checked) {
+      return registros.slice();
+    }
+    const fechaInput = document.getElementById('reporte-fecha');
+    const fecha = normalizeDateISO(fechaInput ? fechaInput.value : '') || todayISO();
     return registros.filter(r => normalizeDateISO(r.fecha) === fecha);
   }
   function countBy(arr, key) {
@@ -1167,6 +1299,18 @@ function doGet() {
   }
   function renderReporte() {
     const data = getFilteredByDate();
+    const chkAll = document.getElementById('reporte-todas-fechas');
+    const fechaInput = document.getElementById('reporte-fecha');
+    if (fechaInput && chkAll) {
+      fechaInput.disabled = chkAll.checked;
+    }
+    const infoEl = document.getElementById('reporte-contador-info');
+    if (infoEl) {
+      const labelFecha = (chkAll && chkAll.checked)
+        ? 'todas las fechas'
+        : (normalizeDateISO(fechaInput ? fechaInput.value : '') || todayISO());
+      infoEl.textContent = `Mostrando ${data.length} de ${registros.length} registros totales (${labelFecha})`;
+    }
     const amb = data.filter(r => (r.unidad || '').startsWith('Ambulancia')).length;
     const avance = data.filter(r => (r.unidad || '').startsWith('Unidad de Avance')).length;
 
@@ -1257,12 +1401,16 @@ function doGet() {
         <td>${escapeHtml(r.telefono || '-')}</td>
         <td class="no-print" style="white-space:nowrap;">
           <button type="button" class="btn btn-wa" style="padding:5px 8px;" title="Reenviar por WhatsApp" onclick='abrirWhatsApp(formatTicketText(${JSON.stringify(r)}))'>📲</button>
-          <button type="button" class="btn btn-red" style="padding:5px 8px;" title="Eliminar" onclick="eliminarRegistro(${idx})">🗑️</button>
+          <button type="button" class="btn btn-red admin-only" style="padding:5px 8px;" title="Eliminar (Solo Admin)" onclick="eliminarRegistro(${idx})">🗑️</button>
         </td>
       </tr>
     `).join('');
   }
   function eliminarRegistro(index) {
+    if (currentRole !== 'ADMIN') {
+      showToast('Solo el Administrador puede eliminar registros.', 'error');
+      return;
+    }
     registros.splice(index, 1);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
     updatePreview();
@@ -1279,6 +1427,10 @@ function doGet() {
     pill.className = url ? 'status-pill pill-ok' : 'status-pill pill-warn';
   }
   function guardarUrlSheets() {
+    if (currentRole !== 'ADMIN') {
+      showToast('Solo el Administrador puede modificar Google Sheets.', 'error');
+      return;
+    }
     const url = document.getElementById('sheets-url').value.trim();
     localStorage.setItem(URL_KEY, url);
     updateSheetsStatus();
@@ -1293,7 +1445,10 @@ function doGet() {
   async function sincronizarDesdeSheets(silencioso = false) {
     const url = getSheetsUrl();
     if (!url) {
-      if (!silencioso) openModal('modal-sheets');
+      if (!silencioso) {
+        if (currentRole === 'ADMIN') openModal('modal-sheets');
+        else showToast('Google Sheets no está configurado. Contacta al Administrador.', 'info');
+      }
       return;
     }
     try {
@@ -1342,7 +1497,7 @@ function doGet() {
   renderChips('enSede');
   updateSheetsStatus();
   updatePreview();
-  renderHistorial();
+  applyRoleUI();
   renderReporte();
 
   // Sincronización automática al abrir y cada 60 segundos si hay URL configurada
