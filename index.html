@@ -507,7 +507,7 @@
       <span id="role-badge" class="status-pill pill-op">👤 Operador</span>
       <span id="sheet-status" class="status-pill pill-warn admin-only">Sheets: Sin configurar</span>
       <span id="last-sync" class="sync-meta">Últ. sinc.: —</span>
-      <button type="button" id="btn-install-pwa" class="btn btn-yellow" style="display:none;" onclick="instalarPWA()">📲 Instalar App</button>
+      <button type="button" id="btn-install-pwa" class="btn btn-yellow" onclick="instalarPWA()">📲 Instalar App</button>
       <button type="button" class="btn btn-red admin-only" onclick="openModal('modal-reset-contador')">🔄 Resetear Contador</button>
       <button type="button" class="btn btn-outline-white admin-only" onclick="openModal('modal-sheets')">⚙️ Google Sheets / Código</button>
       <button type="button" id="btn-login-admin" class="btn btn-yellow" onclick="openModal('modal-login')">🔐 Acceso</button>
@@ -1286,16 +1286,33 @@ function doPost(e) {
 
   function getHourMinuteTuple(horaStr) {
     if (horaStr == null || horaStr === '') return null;
-    const s = String(horaStr).trim().toLowerCase();
+    if (horaStr instanceof Date && !isNaN(horaStr.getTime())) {
+      return [horaStr.getHours(), horaStr.getMinutes()];
+    }
+    const s = String(horaStr).trim().toLowerCase().replace(/\s+/g, ' ');
     if (!s) return null;
     const m = s.match(/(\d{1,2}):(\d{2})/);
     if (!m) return null;
     let h = parseInt(m[1], 10);
     const min = parseInt(m[2], 10);
     if (isNaN(h) || isNaN(min)) return null;
-    if ((s.includes('p. m.') || s.includes('p.m.') || s.includes('pm')) && h < 12) h += 12;
-    if ((s.includes('a. m.') || s.includes('a.m.') || s.includes('am')) && h === 12) h = 0;
+    const isPM = /(p\.?\s*m\.?|pm|tarde|noche)/.test(s);
+    const isAM = /(a\.?\s*m\.?|am|madrugada)/.test(s);
+    if (isPM && h < 12) h += 12;
+    if (isAM && h === 12) h = 0;
     return [h, min];
+  }
+
+  function getRecordDateISO(r) {
+    if (!r) return '';
+    const norm = normalizeDateISO(r.fecha);
+    if (norm) return norm;
+    const s = String(r.fecha || '').trim();
+    const dmy = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+    if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+    const iso = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    if (iso) return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+    return s.slice(0, 10);
   }
 
   function getFilteredByDate() {
@@ -1309,14 +1326,11 @@ function doPost(e) {
     const fecha = /^\d{4}-\d{2}-\d{2}$/.test(rawFecha) ? rawFecha : (normalizeDateISO(rawFecha) || todayISO());
     const fechaSig = addDaysISO(fecha, 1);
 
-    const getRecordDate = (r) => normalizeDateISO(r.fecha) || String(r.fecha || '').trim().slice(0, 10);
-
     if (modo === '24h') {
       return registros.filter(r => {
-        const rf = getRecordDate(r);
+        const rf = getRecordDateISO(r);
         if (rf !== fecha && rf !== fechaSig) return false;
         const hm = getHourMinuteTuple(r.hora);
-        // Si el registro no tiene hora válida, se incluye en su propia fecha para no perderlo
         if (hm === null) return rf === fecha;
         const totalMin = hm[0] * 60 + hm[1];
         const startMin = 7 * 60; // 07:00 AM
@@ -1328,7 +1342,7 @@ function doPost(e) {
 
     if (modo === '12h_dia') {
       return registros.filter(r => {
-        const rf = getRecordDate(r);
+        const rf = getRecordDateISO(r);
         if (rf !== fecha) return false;
         const hm = getHourMinuteTuple(r.hora);
         if (hm === null) return true;
@@ -1339,7 +1353,7 @@ function doPost(e) {
 
     if (modo === '12h_noche') {
       return registros.filter(r => {
-        const rf = getRecordDate(r);
+        const rf = getRecordDateISO(r);
         if (rf !== fecha && rf !== fechaSig) return false;
         const hm = getHourMinuteTuple(r.hora);
         if (hm === null) return rf === fecha;
@@ -1350,7 +1364,7 @@ function doPost(e) {
       });
     }
 
-    return registros.filter(r => getRecordDate(r) === fecha);
+    return registros.filter(r => getRecordDateISO(r) === fecha);
   }
   function countBy(arr, key) {
     const map = {};
@@ -1637,23 +1651,47 @@ function doPost(e) {
 
   /* ---- BOTÓN DE INSTALACIÓN PWA ---- */
   let deferredPrompt = null;
+  const installBtn = document.getElementById('btn-install-pwa');
+
+  function isAppInstalled() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  if (isAppInstalled() && installBtn) {
+    installBtn.style.display = 'none';
+  }
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    const btn = document.getElementById('btn-install-pwa');
-    if (btn) btn.style.display = 'inline-flex';
+    if (installBtn && !isAppInstalled()) installBtn.style.display = 'inline-flex';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    if (installBtn) installBtn.style.display = 'none';
+    showToast('Aplicación instalada correctamente.');
   });
 
   async function instalarPWA() {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      showToast('Aplicación instalada correctamente.');
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        showToast('Aplicación instalada correctamente.');
+        if (installBtn) installBtn.style.display = 'none';
+      }
+      deferredPrompt = null;
+      return;
     }
-    deferredPrompt = null;
-    const btn = document.getElementById('btn-install-pwa');
-    if (btn) btn.style.display = 'none';
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isIOS) {
+      showToast('En iPhone/iPad: toca Compartir (↑) y elige "Agregar a pantalla de inicio".', 'info');
+    } else if (window.location.protocol !== 'https:') {
+      showToast('Para instalarla debes abrirla desde tu enlace HTTPS de Netlify.', 'error');
+    } else {
+      showToast('Abre el menú del navegador (⋮) y selecciona "Instalar aplicación" o "Agregar a pantalla principal".', 'info');
+    }
   }
 </script>
 </body>
