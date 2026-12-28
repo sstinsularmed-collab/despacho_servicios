@@ -9,6 +9,13 @@
   <link rel="shortcut icon" type="image/png" href="logo_insularmed.png" />
   <!-- Icono al guardar en la pantalla de inicio (Android / iPhone) -->
   <link rel="apple-touch-icon" href="logo_insularmed.png" />
+  <!-- Configuración PWA Instalable -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0B2D5B" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Despacho Insularmed" />
   <style>
     :root {
       --blue-dark: #0B2D5B;
@@ -94,10 +101,30 @@
       white-space: nowrap;
     }
 
+    /* BANNER VISTA PREVIA */
+    .demo-banner {
+      max-width: 1280px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+    }
+    .demo-banner-inner {
+      background: #FEF3C7;
+      border: 1px solid #F59E0B;
+      color: #92400E;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     /* TABS */
     .tabs {
       max-width: 1280px;
-      margin: 16px auto 0;
+      margin: 14px auto 0;
       padding: 0 16px;
       display: flex;
       gap: 8px;
@@ -353,21 +380,6 @@
       font-size: 0.84rem;
       color: var(--blue-dark);
     }
-    .toggle-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin: 0;
-      cursor: pointer;
-      font-weight: 700;
-      color: var(--blue-dark);
-    }
-    .toggle-label input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      min-height: auto;
-      cursor: pointer;
-    }
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--white);
@@ -423,7 +435,7 @@
     /* PRINT - Tamaño Carta */
     @media print {
       @page { size: letter portrait; margin: 12mm; }
-      header, .tabs, .no-print, #toast-container, #modal-sheets, #modal-reset-contador { display: none !important; }
+      header, .tabs, .no-print, .demo-banner, #toast-container, #modal-sheets, #modal-reset-contador, #modal-login { display: none !important; }
       body { background: var(--white); padding: 0; }
       .tab-panel { display: none !important; }
       #tab-reporte { display: block !important; }
@@ -514,7 +526,7 @@
     <div class="header-actions no-print">
       <span id="role-badge" class="status-pill pill-op">👤 Operador</span>
       <span id="sheet-status" class="status-pill pill-warn admin-only">Sheets: Sin configurar</span>
-      <span id="last-sync" class="sync-meta">Últ. sinc.: —</span>
+      <span id="last-sync" class="sync-meta">Últ. sinc.: Demo</span>
       <button type="button" class="btn btn-red admin-only" onclick="openModal('modal-reset-contador')">🔄 Resetear Contador</button>
       <button type="button" class="btn btn-outline-white admin-only" onclick="openModal('modal-sheets')">⚙️ Google Sheets / Código</button>
       <button type="button" id="btn-login-admin" class="btn btn-yellow" onclick="openModal('modal-login')">🔐 Acceso</button>
@@ -522,6 +534,18 @@
     </div>
   </div>
 </header>
+
+<!-- AVISO DE DATOS DE EJEMPLO PARA PROBAR FILTROS -->
+<div class="demo-banner no-print">
+  <div class="demo-banner-inner">
+    <span>🧪 <b>Vista previa interactiva:</b> Se precargaron <b>6 despachos de ejemplo</b> (2026-12-23, 2026-12-24 y 2026-12-28) en turnos diurnos y nocturnos para probar los filtros.</span>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.78rem;" onclick="probarFecha('2026-12-23', '24h')">Probar 23/12 Turno 24h</button>
+      <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="probarFecha('2026-12-23', '12h_dia')">Probar 23/12 Diurno</button>
+      <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="probarFecha('2026-12-23', '12h_noche')">Probar 23/12 Nocturno</button>
+    </div>
+  </div>
+</div>
 
 <div class="tabs no-print">
   <button type="button" class="tab-btn active" onclick="switchTab('nuevo', this)">🚑 Nuevo Ticket</button>
@@ -627,8 +651,8 @@
                 <option value="AMD ESPECIALISTA">AMD ESPECIALISTA</option>
                 <option value="TLD">TLD</option>
                 <option value="TRE">TRE</option>
-		<option value="TELEMEDICINA">TELEMEDICINA</option>
- 		<option value="TELEMEDICINA + AMD">TELEMEDICINA + AMD</option>
+                <option value="TELEMEDICINA">TELEMEDICINA</option>
+                <option value="TELEMEDICINA + AMD">TELEMEDICINA + AMD</option>
                 <option value="CÓDIGO ROJO">CÓDIGO ROJO</option>
                 <option value="RX DOMICILIO">RX DOMICILIO</option>
                 <option value="TOMA DE MUESTRA A DOMICILIO">TOMA DE MUESTRA A DOMICILIO</option>
@@ -843,83 +867,20 @@ function inicializarHoja() {
   hoja.autoResizeColumns(1, encabezados.length);
 }
 
-function asegurarEncabezados_(hoja) {
-  const encabezados = [
-    'Fecha Registro', 'Hora', 'N° de Orden', 'Código Ticket Aseguradora',
-    'Paciente', 'Empresa / Tipo de Paciente', 'Sexo', 'Edad', 'Diagnóstico',
-    'Saliendo (Unidad)', 'Tipo de servicios', 'Ubicación', 'Tripulación',
-    'En Sede (Personal)', 'Teléfono (Línea)', 'Observación'
-  ];
-  const primeraFila = hoja.getRange(1, 1, 1, encabezados.length).getValues()[0];
-  const coincide = encabezados.every((h, i) => String(primeraFila[i] || '').trim() === h);
-  if (!coincide) {
-    hoja.getRange(1, 1, 1, encabezados.length).setValues([encabezados]);
-    hoja.getRange(1, 1, 1, encabezados.length)
-      .setBackground('#0B2D5B').setFontColor('#FFFFFF').setFontWeight('bold')
-      .setHorizontalAlignment('center');
-    hoja.setFrozenRows(1);
-  }
-}
-
-function formatearFechaCelda_(val, tz) {
-  if (!val) return '';
-  if (val instanceof Date &amp;&amp; !isNaN(val.getTime())) {
-    return Utilities.formatDate(val, tz, 'yyyy-MM-dd');
-  }
-  const s = String(val).trim();
-  const iso = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
-  if (iso) return iso[1] + '-' + String(iso[2]).padStart(2, '0') + '-' + String(iso[3]).padStart(2, '0');
-  const dmy = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
-  if (dmy) return dmy[3] + '-' + String(dmy[2]).padStart(2, '0') + '-' + String(dmy[1]).padStart(2, '0');
-  return s.slice(0, 10);
-}
-
-function formatearHoraCelda_(val, tz) {
-  if (!val) return '';
-  if (val instanceof Date &amp;&amp; !isNaN(val.getTime())) {
-    return Utilities.formatDate(val, tz, 'HH:mm');
-  }
-  const s = String(val).trim();
-  const hm = s.match(/(\d{1,2}):(\d{2})/);
-  if (hm) return String(hm[1]).padStart(2, '0') + ':' + hm[2];
-  return s;
-}
-
-function obtenerSiguienteOrden_(hoja) {
-  const lastRow = hoja.getLastRow();
-  if (lastRow &lt;= 1) return 'ORD-0001';
-  const valores = hoja.getRange(2, 3, lastRow - 1, 1).getValues();
-  let maxNum = 0;
-  for (let i = 0; i &lt; valores.length; i++) {
-    const match = String(valores[i][0] || '').match(/(\d+)$/);
-    if (match) {
-      const n = parseInt(match[1], 10);
-      if (n &gt; maxNum) maxNum = n;
-    }
-  }
-  return 'ORD-' + String(maxNum + 1).padStart(4, '0');
-}
-
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
-    let hoja = ss.getSheetByName(NOMBRE_HOJA);
-    if (!hoja) {
-      inicializarHoja();
-      hoja = ss.getSheetByName(NOMBRE_HOJA);
-    } else {
-      asegurarEncabezados_(hoja);
-    }
+    let hoja = ss.getSheetByName(NOMBRE_HOJA) || ss.insertSheet(NOMBRE_HOJA);
     const datos = JSON.parse(e.postData.contents);
-    const ordenAsignada = obtenerSiguienteOrden_(hoja);
-    const fecha = formatearFechaCelda_(datos.fecha, tz) || Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
-    const hora = formatearHoraCelda_(datos.hora, tz) || Utilities.formatDate(new Date(), tz, 'HH:mm');
+    const fecha = String(datos.fecha || Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'));
+    const hora = String(datos.hora || Utilities.formatDate(new Date(), tz, 'HH:mm'));
     const trip = Array.isArray(datos.tripulacion) ? datos.tripulacion.join(', ') : (datos.tripulacion || '');
     const sede = Array.isArray(datos.enSede) ? datos.enSede.join(', ') : (datos.enSede || '');
-
+    const lastRow = hoja.getLastRow();
+    const ordenAsignada = 'ORD-' + String(lastRow).padStart(4, '0');
     hoja.appendRow([
       fecha, hora, ordenAsignada, datos.ticketAseguradora || '',
       datos.paciente || '', datos.empresaPaciente || '', datos.sexo || '', datos.edad || '', datos.diagnostico || '',
@@ -927,7 +888,7 @@ function doPost(e) {
       trip, sede, datos.telefono || '', datos.observacion || ''
     ]);
     return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, orden: ordenAsignada, fecha: fecha, hora: hora }))
+      .createTextOutput(JSON.stringify({ ok: true, orden: ordenAsignada, fecha, hora }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService
@@ -936,45 +897,6 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
-}
-
-function doGet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
-  const hoja = ss.getSheetByName(NOMBRE_HOJA);
-  if (!hoja) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, registros: [] }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-  asegurarEncabezados_(hoja);
-  const valores = hoja.getDataRange().getValues();
-  if (valores.length &lt;= 1) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, registros: [] }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-  const registros = valores.slice(1).map(f => ({
-    fecha: formatearFechaCelda_(f[0], tz),
-    hora: formatearHoraCelda_(f[1], tz),
-    orden: String(f[2] || ''),
-    ticketAseguradora: String(f[3] || ''),
-    paciente: String(f[4] || ''),
-    empresaPaciente: String(f[5] || ''),
-    sexo: String(f[6] || ''),
-    edad: String(f[7] || ''),
-    diagnostico: String(f[8] || ''),
-    unidad: String(f[9] || ''),
-    tipoServicio: String(f[10] || ''),
-    ubicacion: String(f[11] || ''),
-    tripulacion: String(f[12] || '').split(',').map(s => s.trim()).filter(Boolean),
-    enSede: String(f[13] || '').split(',').map(s => s.trim()).filter(Boolean),
-    telefono: String(f[14] || ''),
-    observacion: String(f[15] || '')
-  }));
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true, registros }))
-    .setMimeType(ContentService.MimeType.JSON);
 }</pre>
     <div class="btn-row">
       <button type="button" class="btn btn-secondary" onclick="copiarCodigoScript()">📋 Copiar Código Apps Script</button>
@@ -1034,18 +956,128 @@ function doGet() {
 <div id="toast-container"></div>
 
 <script>
-  const STORAGE_KEY = 'insularmed_despachos_v3';
+  const STORAGE_KEY = 'insularmed_despachos_preview_v3';
   const URL_KEY = 'insularmed_sheets_url';
   const ROLE_KEY = 'insularmed_user_role';
-  // Pega aquí tu URL /exec si deseas dejarla preconfigurada para todos los dispositivos
   const DEFAULT_SHEETS_URL = '';
 
-  // Usuarios editables para control de acceso por roles
   const USUARIOS = {
     admin: { pass: 'insular2026', rol: 'ADMIN' },
     operador: { pass: 'desp123', rol: 'OPERADOR' }
   };
   let currentRole = sessionStorage.getItem(ROLE_KEY) === 'ADMIN' ? 'ADMIN' : 'OPERADOR';
+
+  // 6 registros de ejemplo realistas (incluye fecha en inglés simulando Google Sheets)
+  const SEED_REGISTROS = [
+    {
+      fecha: '2026-12-28',
+      hora: '08:15',
+      orden: 'ORD-0006',
+      ticketAseguradora: 'VEN-2026-9902',
+      paciente: 'Elena Sofía Vargas',
+      empresaPaciente: 'VENEMERGENCIA',
+      sexo: 'Femenino',
+      edad: '34 años',
+      diagnostico: 'Cefalea intensa / Migraña',
+      unidad: 'Unidad de Avance Moto TX',
+      tipoServicio: 'AMD',
+      ubicacion: 'Urb. Playa El Ángel, Pampatar',
+      tripulacion: ['Dr. Luis Salazar', 'Cond. Pedro Marín'],
+      enSede: ['Lic. Ana Pérez'],
+      telefono: 'Azul',
+      observacion: 'Atención en domicilio sin complicaciones.'
+    },
+    {
+      fecha: '2026-12-24',
+      hora: '11:30',
+      orden: 'ORD-0005',
+      ticketAseguradora: 'GNO-2026-4410',
+      paciente: 'Roberto José Méndez',
+      empresaPaciente: 'GNO 911',
+      sexo: 'Masculino',
+      edad: '61 años',
+      diagnostico: 'Disnea moderada',
+      unidad: 'Ambulancia Verde',
+      tipoServicio: 'TLD',
+      ubicacion: 'Av. 4 de Mayo, Porlamar',
+      tripulacion: ['Dra. Carmen Díaz', 'Paramédico Raúl Gómez'],
+      enSede: ['Enf. María Gómez'],
+      telefono: 'Verde',
+      observacion: 'Traslado estable a clínica.'
+    },
+    {
+      fecha: '2026-12-24',
+      hora: '02:45',
+      orden: 'ORD-0004',
+      ticketAseguradora: 'ATE-2026-1120',
+      paciente: 'Miguel Ángel Torres',
+      empresaPaciente: 'ATENMEDI',
+      sexo: 'Masculino',
+      edad: '29 años',
+      diagnostico: 'Trauma leve en miembro inferior',
+      unidad: 'Unidad de Avance Santa Fe',
+      tipoServicio: 'AMD',
+      ubicacion: 'Sector Los Robles, Av. Jovito Villalba',
+      tripulacion: ['Dr. Carlos Mendoza'],
+      enSede: ['Lic. Ana Pérez'],
+      telefono: 'Rojo',
+      observacion: 'Corresponde al turno nocturno del 23/12 (7 PM → 7 AM).'
+    },
+    {
+      fecha: 'Wed Dec 23 2026 00:00:00 GMT-0400',
+      hora: '21:10',
+      orden: 'ORD-0003',
+      ticketAseguradora: 'VEN-2026-8831',
+      paciente: 'Lucía Fernández',
+      empresaPaciente: 'VENEMERGENCIA',
+      sexo: 'Femenino',
+      edad: '47 años',
+      diagnostico: 'Dolor abdominal agudo',
+      unidad: 'Ambulancia Amarilla',
+      tipoServicio: 'CÓDIGO ROJO',
+      ubicacion: 'Av. Santiago Mariño, Porlamar',
+      tripulacion: ['Dra. Sofía López', 'Paramédico Luis Silva'],
+      enSede: ['Enf. María Gómez'],
+      telefono: 'Vinotinto',
+      observacion: 'Fecha recibida en inglés desde Google Sheets.'
+    },
+    {
+      fecha: '2026-12-23',
+      hora: '14:20',
+      orden: 'ORD-0002',
+      ticketAseguradora: 'MED-2026-3099',
+      paciente: 'José Gregorio Rivas',
+      empresaPaciente: 'MEDICALVITAL',
+      sexo: 'Masculino',
+      edad: '55 años',
+      diagnostico: 'Control de glicemia / HTA',
+      unidad: 'Unidad de Avance Moto GS',
+      tipoServicio: 'EKG DOMICILIO',
+      ubicacion: 'Juan Griego, Sector La Galera',
+      tripulacion: ['Lic. Pedro Castillo'],
+      enSede: ['Lic. Ana Pérez'],
+      telefono: 'Azul',
+      observacion: 'EKG realizado en sitio.'
+    },
+    {
+      fecha: '2026-12-23',
+      hora: '09:05',
+      orden: 'ORD-0001',
+      ticketAseguradora: 'VEN-2026-8800',
+      paciente: 'Carmen Alicia Morales',
+      empresaPaciente: 'Paciente Afiliado',
+      sexo: 'Femenino',
+      edad: '68 años',
+      diagnostico: 'Síndrome febril agudo',
+      unidad: 'Ambulancia Azul',
+      tipoServicio: 'AMD ESPECIALISTA',
+      ubicacion: 'Conejero, Calle Principal',
+      tripulacion: ['Dr. Carlos Mendoza', 'Cond. José Mata'],
+      enSede: ['Lic. Ana Pérez', 'Enf. María Gómez'],
+      telefono: 'Rojo',
+      observacion: 'Paciente orientada e hidratada.'
+    }
+  ];
 
   function applyRoleUI() {
     const isAdmin = currentRole === 'ADMIN';
@@ -1085,12 +1117,21 @@ function doGet() {
     applyRoleUI();
     showToast('Sesión Admin cerrada. Volviste a modo Operador.', 'info');
   }
+
   let registros = [];
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    if (Array.isArray(saved)) registros = saved;
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (Array.isArray(saved) && saved.length > 0) {
+      registros = saved;
+    } else {
+      registros = SEED_REGISTROS.map(r => ({
+        ...r,
+        fecha: normalizeDateISO(r.fecha) || String(r.fecha || '').trim()
+      }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+    }
   } catch (e) {
-    registros = [];
+    registros = SEED_REGISTROS.slice();
   }
   const personLists = { tripulacion: [], enSede: [] };
 
@@ -1134,35 +1175,47 @@ function doGet() {
   function normalizeDateISO(val) {
     if (!val) return '';
     if (val instanceof Date && !isNaN(val.getTime())) {
-      return val.getFullYear() + '-' + String(val.getMonth() + 1).padStart(2, '0') + '-' + String(val.getDate()).padStart(2, '0');
+      const y = val.getFullYear();
+      if (y < 2020) return '';
+      return y + '-' + String(val.getMonth() + 1).padStart(2, '0') + '-' + String(val.getDate()).padStart(2, '0');
     }
     const s = String(val).trim();
     if (!s) return '';
-    // YYYY-MM-DD o timestamp ISO con T o espacio
-    const iso = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T\s].*)?$/);
+    // YYYY-MM-DD o timestamp ISO con T o espacio (también YYYY/MM/DD)
+    const iso = s.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
     if (iso) {
+      const y = parseInt(iso[1], 10);
+      if (y < 2020) return '';
       return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
     }
-    // DD/MM/YYYY o DD-MM-YYYY
-    const dmy = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+    // DD/MM/YYYY o DD-MM-YYYY (con o sin hora después)
+    const dmy = s.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
     if (dmy) {
+      const y = parseInt(dmy[3], 10);
+      if (y < 2020) return '';
       return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
     }
-    // Mes en español (ej: "21 dic 2026" o "21 de diciembre de 2026")
+    // Mes en español (ej: "23 dic 2026" o "23 de diciembre de 2026")
     const mesesEs = { ene:1, feb:2, mar:3, abr:4, may:5, jun:6, jul:7, ago:8, sep:9, set:9, oct:10, nov:11, dic:12 };
     const esMatch = s.toLowerCase().match(/(\d{1,2})\s+(?:de\s+)?([a-záéíóú]{3,})[a-z]*\s+(?:de\s+)?(\d{4})/);
     if (esMatch) {
       const mKey = esMatch[2].slice(0, 3);
-      if (mesesEs[mKey]) {
+      if (mesesEs[mKey] && parseInt(esMatch[3], 10) >= 2020) {
         return `${esMatch[3]}-${String(mesesEs[mKey]).padStart(2, '0')}-${esMatch[1].padStart(2, '0')}`;
       }
     }
-    const parsed = new Date(s);
-    if (!isNaN(parsed.getTime())) {
-      return parsed.getFullYear() + '-' + String(parsed.getMonth() + 1).padStart(2, '0') + '-' + String(parsed.getDate()).padStart(2, '0');
+    // Mes en inglés (ej: "Dec 23 2026" o "Wed Dec 23 2026 00:00:00 GMT-0400")
+    const mesesEn = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+    const enMatch = s.toLowerCase().match(/([a-z]{3})[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/);
+    if (enMatch) {
+      const mKey = enMatch[1];
+      if (mesesEn[mKey] && parseInt(enMatch[3], 10) >= 2020) {
+        return `${enMatch[3]}-${String(mesesEn[mKey]).padStart(2, '0')}-${enMatch[2].padStart(2, '0')}`;
+      }
     }
     return '';
   }
+
   function nextOrderNumber() {
     const maxNum = registros.reduce((max, r) => {
       const m = String(r.orden || '').match(/(\d+)$/);
@@ -1192,7 +1245,7 @@ function doGet() {
     return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   }
 
-  /* ---- CHIPS IDÉNTICOS PARA TRIPULACIÓN Y EN SEDE ---- */
+  /* ---- CHIPS ---- */
   function handlePersonKey(e, type) {
     if (e.key === 'Enter' || e.keyCode === 13) {
       e.preventDefault();
@@ -1285,12 +1338,12 @@ function doGet() {
     document.getElementById('orden').value = nextOrderNumber();
     document.getElementById('ticketAseguradora').value = 'VEN-2026-4819';
     document.getElementById('paciente').value = 'Juan Carlos Rodríguez';
-    document.getElementById('empresaPaciente').value = 'Venemergencia';
+    document.getElementById('empresaPaciente').value = 'VENEMERGENCIA';
     document.getElementById('sexo').value = 'Masculino';
     document.getElementById('edad').value = '52 años';
     document.getElementById('diagnostico').value = 'Crisis hipertensiva';
     document.getElementById('unidad').value = 'Ambulancia Azul';
-    document.getElementById('tipoServicio').value = 'AMD Venemergencia';
+    document.getElementById('tipoServicio').value = 'AMD';
     document.getElementById('ubicacion').value = 'Av. Santiago Mariño, Porlamar';
     document.getElementById('telefono').value = 'Azul';
     document.getElementById('observacion').value = 'Paciente consciente, orientado. Familiar en sitio.';
@@ -1315,7 +1368,8 @@ function doGet() {
 
   /* ---- GUARDAR / WHATSAPP / SHEETS ---- */
   async function saveRecord(d) {
-    d.fecha = normalizeDateISO(d.fecha) || todayISO();
+    d.fecha = todayISO();
+    d.hora = d.hora || nowTime();
     registros.unshift(d);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
     renderHistorial();
@@ -1375,6 +1429,15 @@ function doGet() {
   }
 
   /* ---- REPORTE DIARIO ---- */
+  function probarFecha(fecha, modo) {
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    switchTab('reporte', tabBtns[1]);
+    document.getElementById('reporte-fecha').value = fecha;
+    document.getElementById('reporte-modo').value = modo;
+    renderReporte();
+    showToast(`Filtro aplicado: ${fecha} (${modo})`, 'info');
+  }
+
   function addDaysISO(isoDate, days) {
     const [y, m, d] = isoDate.split('-').map(Number);
     const dt = new Date(Date.UTC(y, m - 1, d + days));
@@ -1410,10 +1473,9 @@ function doGet() {
         const rf = normalizeDateISO(r.fecha);
         if (rf !== fecha && rf !== fechaSig) return false;
         const hm = getHourMinuteTuple(r.hora);
-        // Si el registro no tiene hora válida, se incluye en su propia fecha para no perderlo
         if (hm === null) return rf === fecha;
         const totalMin = hm[0] * 60 + hm[1];
-        const startMin = 7 * 60; // 07:00 AM
+        const startMin = 7 * 60;
         if (rf === fecha) return totalMin >= startMin;
         if (rf === fechaSig) return totalMin < startMin;
         return false;
@@ -1427,7 +1489,7 @@ function doGet() {
         const hm = getHourMinuteTuple(r.hora);
         if (hm === null) return true;
         const totalMin = hm[0] * 60 + hm[1];
-        return totalMin >= 7 * 60 && totalMin < 19 * 60; // 07:00 AM a 06:59 PM
+        return totalMin >= 7 * 60 && totalMin < 19 * 60;
       });
     }
 
@@ -1438,8 +1500,8 @@ function doGet() {
         const hm = getHourMinuteTuple(r.hora);
         if (hm === null) return false;
         const totalMin = hm[0] * 60 + hm[1];
-        if (rf === fecha) return totalMin >= 19 * 60; // 07:00 PM a 11:59 PM
-        if (rf === fechaSig) return totalMin < 7 * 60; // 12:00 AM a 06:59 AM
+        if (rf === fecha) return totalMin >= 19 * 60;
+        if (rf === fechaSig) return totalMin < 7 * 60;
         return false;
       });
     }
@@ -1582,7 +1644,7 @@ function doGet() {
 
     tbody.innerHTML = list.map(({ r, idx }) => `
       <tr>
-        <td>${escapeHtml(r.fecha)}<br><small>${escapeHtml(r.hora || '')}</small></td>
+        <td><b>${escapeHtml(normalizeDateISO(r.fecha) || r.fecha)}</b><br><small>${escapeHtml(r.hora || '')}</small></td>
         <td><b>${escapeHtml(r.orden)}</b></td>
         <td>${escapeHtml(r.ticketAseguradora || '-')}</td>
         <td>${escapeHtml(r.paciente)}</td>
@@ -1622,7 +1684,7 @@ function doGet() {
     showToast('Registro eliminado.', 'info');
   }
 
-  /* ---- SHEETS CONFIG & SINCRONIZACIÓN AUTOMÁTICA ---- */
+  /* ---- SHEETS CONFIG ---- */
   function updateSheetsStatus() {
     const url = getSheetsUrl();
     const pill = document.getElementById('sheet-status');
@@ -1650,7 +1712,7 @@ function doGet() {
     if (!url) {
       if (!silencioso) {
         if (currentRole === 'ADMIN') openModal('modal-sheets');
-        else showToast('Google Sheets no está configurado. Contacta al Administrador.', 'info');
+        else showToast('Google Sheets no está configurado. En esta vista previa se usan datos locales.', 'info');
       }
       return;
     }
@@ -1658,20 +1720,14 @@ function doGet() {
       const res = await fetch(url);
       const data = await res.json();
       if (data && data.ok && Array.isArray(data.registros)) {
-        registros = data.registros.map(r => ({
-          ...r,
-          fecha: normalizeDateISO(r.fecha) || todayISO()
-        })).reverse();
+        registros = data.registros.map(r => {
+          const fechaNorm = normalizeDateISO(r.fecha);
+          return {
+            ...r,
+            fecha: fechaNorm || String(r.fecha || '').trim()
+          };
+        }).reverse();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
-        const fechaInput = document.getElementById('reporte-fecha');
-        if (fechaInput && registros.length > 0) {
-          const fechaActual = normalizeDateISO(fechaInput.value);
-          const hayEnFecha = registros.some(r => normalizeDateISO(r.fecha) === fechaActual);
-          if (!hayEnFecha) {
-            const fechas = registros.map(r => normalizeDateISO(r.fecha)).filter(Boolean).sort().reverse();
-            if (fechas.length > 0) fechaInput.value = fechas[0];
-          }
-        }
         document.getElementById('last-sync').textContent = 'Últ. sinc.: ' + nowTime();
         updatePreview();
         renderHistorial();
@@ -1709,15 +1765,7 @@ function doGet() {
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
   /* ---- INIT ---- */
-  document.getElementById('reporte-fecha').value = todayISO();
-  if (registros.length > 0) {
-    const hoy = todayISO();
-    const hayHoy = registros.some(r => normalizeDateISO(r.fecha) === hoy);
-    if (!hayHoy) {
-      const fechas = registros.map(r => normalizeDateISO(r.fecha)).filter(Boolean).sort().reverse();
-      if (fechas.length > 0) document.getElementById('reporte-fecha').value = fechas[0];
-    }
-  }
+  document.getElementById('reporte-fecha').value = '2026-12-23';
   document.getElementById('sheets-url').value = getSheetsUrl();
   renderChips('tripulacion');
   renderChips('enSede');
@@ -1725,14 +1773,6 @@ function doGet() {
   updatePreview();
   applyRoleUI();
   renderReporte();
-
-  // Sincronización automática al abrir y cada 60 segundos si hay URL configurada
-  if (getSheetsUrl()) {
-    sincronizarDesdeSheets(true);
-  }
-  setInterval(() => {
-    if (getSheetsUrl()) sincronizarDesdeSheets(true);
-  }, 60000);
 </script>
 </body>
 </html>
