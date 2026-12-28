@@ -1315,6 +1315,40 @@ function doPost(e) {
     return s.slice(0, 10);
   }
 
+  function parseDateKey(val) {
+    if (!val) return '';
+    if (val instanceof Date && !isNaN(val.getTime())) {
+      const y = val.getFullYear();
+      if (y < 2020) return '';
+      return `${y}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
+    }
+    const s = String(val).trim();
+    if (!s) return '';
+    // Cualquier texto que contenga YYYY-MM-DD o YYYY/MM/DD (incluso YYYY-M-D)
+    const iso = s.match(/(\d{4})[-\/\.](\d{1,2})[-\/\.](\d{1,2})/);
+    if (iso) {
+      const y = parseInt(iso[1], 10);
+      const m = parseInt(iso[2], 10);
+      const d = parseInt(iso[3], 10);
+      if (y >= 2020 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+        return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+    }
+    // DD/MM/YYYY o DD-MM-YYYY
+    const dmy = s.match(/(\d{1,2})[-\/\.](\d{1,2})[-\/\.](\d{4})/);
+    if (dmy) {
+      const d = parseInt(dmy[1], 10);
+      const m = parseInt(dmy[2], 10);
+      const y = parseInt(dmy[3], 10);
+      if (y >= 2020 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+        return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+    }
+    const norm = normalizeDateISO(s);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(norm)) return norm;
+    return s.slice(0, 10);
+  }
+
   function getFilteredByDate() {
     const modoEl = document.getElementById('reporte-modo');
     const modo = modoEl ? modoEl.value : 'dia';
@@ -1322,13 +1356,12 @@ function doPost(e) {
       return registros.slice();
     }
     const fechaInput = document.getElementById('reporte-fecha');
-    const rawFecha = fechaInput && fechaInput.value ? fechaInput.value.trim() : '';
-    const fecha = /^\d{4}-\d{2}-\d{2}$/.test(rawFecha) ? rawFecha : (normalizeDateISO(rawFecha) || todayISO());
+    const fecha = parseDateKey(fechaInput && fechaInput.value ? fechaInput.value : '') || todayISO();
     const fechaSig = addDaysISO(fecha, 1);
 
     if (modo === '24h') {
       return registros.filter(r => {
-        const rf = getRecordDateISO(r);
+        const rf = parseDateKey(r.fecha);
         if (rf !== fecha && rf !== fechaSig) return false;
         const hm = getHourMinuteTuple(r.hora);
         if (hm === null) return rf === fecha;
@@ -1342,7 +1375,7 @@ function doPost(e) {
 
     if (modo === '12h_dia') {
       return registros.filter(r => {
-        const rf = getRecordDateISO(r);
+        const rf = parseDateKey(r.fecha);
         if (rf !== fecha) return false;
         const hm = getHourMinuteTuple(r.hora);
         if (hm === null) return true;
@@ -1353,7 +1386,7 @@ function doPost(e) {
 
     if (modo === '12h_noche') {
       return registros.filter(r => {
-        const rf = getRecordDateISO(r);
+        const rf = parseDateKey(r.fecha);
         if (rf !== fecha && rf !== fechaSig) return false;
         const hm = getHourMinuteTuple(r.hora);
         if (hm === null) return rf === fecha;
@@ -1364,7 +1397,7 @@ function doPost(e) {
       });
     }
 
-    return registros.filter(r => getRecordDateISO(r) === fecha);
+    return registros.filter(r => parseDateKey(r.fecha) === fecha);
   }
   function countBy(arr, key) {
     const map = {};
