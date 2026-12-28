@@ -101,30 +101,10 @@
       white-space: nowrap;
     }
 
-    /* BANNER VISTA PREVIA */
-    .demo-banner {
-      max-width: 1280px;
-      margin: 12px auto 0;
-      padding: 0 16px;
-    }
-    .demo-banner-inner {
-      background: #FEF3C7;
-      border: 1px solid #F59E0B;
-      color: #92400E;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-size: 0.83rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
     /* TABS */
     .tabs {
       max-width: 1280px;
-      margin: 14px auto 0;
+      margin: 16px auto 0;
       padding: 0 16px;
       display: flex;
       gap: 8px;
@@ -435,7 +415,7 @@
     /* PRINT - Tamaño Carta */
     @media print {
       @page { size: letter portrait; margin: 12mm; }
-      header, .tabs, .no-print, .demo-banner, #toast-container, #modal-sheets, #modal-reset-contador, #modal-login { display: none !important; }
+      header, .tabs, .no-print, #toast-container, #modal-sheets, #modal-reset-contador, #modal-login { display: none !important; }
       body { background: var(--white); padding: 0; }
       .tab-panel { display: none !important; }
       #tab-reporte { display: block !important; }
@@ -526,7 +506,7 @@
     <div class="header-actions no-print">
       <span id="role-badge" class="status-pill pill-op">👤 Operador</span>
       <span id="sheet-status" class="status-pill pill-warn admin-only">Sheets: Sin configurar</span>
-      <span id="last-sync" class="sync-meta">Últ. sinc.: Demo</span>
+      <span id="last-sync" class="sync-meta">Últ. sinc.: —</span>
       <button type="button" class="btn btn-red admin-only" onclick="openModal('modal-reset-contador')">🔄 Resetear Contador</button>
       <button type="button" class="btn btn-outline-white admin-only" onclick="openModal('modal-sheets')">⚙️ Google Sheets / Código</button>
       <button type="button" id="btn-login-admin" class="btn btn-yellow" onclick="openModal('modal-login')">🔐 Acceso</button>
@@ -534,18 +514,6 @@
     </div>
   </div>
 </header>
-
-<!-- AVISO DE DATOS DE EJEMPLO PARA PROBAR FILTROS -->
-<div class="demo-banner no-print">
-  <div class="demo-banner-inner">
-    <span>🧪 <b>Vista previa interactiva:</b> Se precargaron <b>6 despachos de ejemplo</b> (2026-12-23, 2026-12-24 y 2026-12-28) en turnos diurnos y nocturnos para probar los filtros.</span>
-    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.78rem;" onclick="probarFecha('2026-12-23', '24h')">Probar 23/12 Turno 24h</button>
-      <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="probarFecha('2026-12-23', '12h_dia')">Probar 23/12 Diurno</button>
-      <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="probarFecha('2026-12-23', '12h_noche')">Probar 23/12 Nocturno</button>
-    </div>
-  </div>
-</div>
 
 <div class="tabs no-print">
   <button type="button" class="tab-btn active" onclick="switchTab('nuevo', this)">🚑 Nuevo Ticket</button>
@@ -956,7 +924,7 @@ function doPost(e) {
 <div id="toast-container"></div>
 
 <script>
-  const STORAGE_KEY = 'insularmed_despachos_preview_v3';
+  const STORAGE_KEY = 'insularmed_despachos_v3';
   const URL_KEY = 'insularmed_sheets_url';
   const ROLE_KEY = 'insularmed_user_role';
   const DEFAULT_SHEETS_URL = '';
@@ -966,118 +934,6 @@ function doPost(e) {
     operador: { pass: 'desp123', rol: 'OPERADOR' }
   };
   let currentRole = sessionStorage.getItem(ROLE_KEY) === 'ADMIN' ? 'ADMIN' : 'OPERADOR';
-
-  // 6 registros de ejemplo realistas (incluye fecha en inglés simulando Google Sheets)
-  const SEED_REGISTROS = [
-    {
-      fecha: '2026-12-28',
-      hora: '08:15',
-      orden: 'ORD-0006',
-      ticketAseguradora: 'VEN-2026-9902',
-      paciente: 'Elena Sofía Vargas',
-      empresaPaciente: 'VENEMERGENCIA',
-      sexo: 'Femenino',
-      edad: '34 años',
-      diagnostico: 'Cefalea intensa / Migraña',
-      unidad: 'Unidad de Avance Moto TX',
-      tipoServicio: 'AMD',
-      ubicacion: 'Urb. Playa El Ángel, Pampatar',
-      tripulacion: ['Dr. Luis Salazar', 'Cond. Pedro Marín'],
-      enSede: ['Lic. Ana Pérez'],
-      telefono: 'Azul',
-      observacion: 'Atención en domicilio sin complicaciones.'
-    },
-    {
-      fecha: '2026-12-24',
-      hora: '11:30',
-      orden: 'ORD-0005',
-      ticketAseguradora: 'GNO-2026-4410',
-      paciente: 'Roberto José Méndez',
-      empresaPaciente: 'GNO 911',
-      sexo: 'Masculino',
-      edad: '61 años',
-      diagnostico: 'Disnea moderada',
-      unidad: 'Ambulancia Verde',
-      tipoServicio: 'TLD',
-      ubicacion: 'Av. 4 de Mayo, Porlamar',
-      tripulacion: ['Dra. Carmen Díaz', 'Paramédico Raúl Gómez'],
-      enSede: ['Enf. María Gómez'],
-      telefono: 'Verde',
-      observacion: 'Traslado estable a clínica.'
-    },
-    {
-      fecha: '2026-12-24',
-      hora: '02:45',
-      orden: 'ORD-0004',
-      ticketAseguradora: 'ATE-2026-1120',
-      paciente: 'Miguel Ángel Torres',
-      empresaPaciente: 'ATENMEDI',
-      sexo: 'Masculino',
-      edad: '29 años',
-      diagnostico: 'Trauma leve en miembro inferior',
-      unidad: 'Unidad de Avance Santa Fe',
-      tipoServicio: 'AMD',
-      ubicacion: 'Sector Los Robles, Av. Jovito Villalba',
-      tripulacion: ['Dr. Carlos Mendoza'],
-      enSede: ['Lic. Ana Pérez'],
-      telefono: 'Rojo',
-      observacion: 'Corresponde al turno nocturno del 23/12 (7 PM → 7 AM).'
-    },
-    {
-      fecha: 'Wed Dec 23 2026 00:00:00 GMT-0400',
-      hora: '21:10',
-      orden: 'ORD-0003',
-      ticketAseguradora: 'VEN-2026-8831',
-      paciente: 'Lucía Fernández',
-      empresaPaciente: 'VENEMERGENCIA',
-      sexo: 'Femenino',
-      edad: '47 años',
-      diagnostico: 'Dolor abdominal agudo',
-      unidad: 'Ambulancia Amarilla',
-      tipoServicio: 'CÓDIGO ROJO',
-      ubicacion: 'Av. Santiago Mariño, Porlamar',
-      tripulacion: ['Dra. Sofía López', 'Paramédico Luis Silva'],
-      enSede: ['Enf. María Gómez'],
-      telefono: 'Vinotinto',
-      observacion: 'Fecha recibida en inglés desde Google Sheets.'
-    },
-    {
-      fecha: '2026-12-23',
-      hora: '14:20',
-      orden: 'ORD-0002',
-      ticketAseguradora: 'MED-2026-3099',
-      paciente: 'José Gregorio Rivas',
-      empresaPaciente: 'MEDICALVITAL',
-      sexo: 'Masculino',
-      edad: '55 años',
-      diagnostico: 'Control de glicemia / HTA',
-      unidad: 'Unidad de Avance Moto GS',
-      tipoServicio: 'EKG DOMICILIO',
-      ubicacion: 'Juan Griego, Sector La Galera',
-      tripulacion: ['Lic. Pedro Castillo'],
-      enSede: ['Lic. Ana Pérez'],
-      telefono: 'Azul',
-      observacion: 'EKG realizado en sitio.'
-    },
-    {
-      fecha: '2026-12-23',
-      hora: '09:05',
-      orden: 'ORD-0001',
-      ticketAseguradora: 'VEN-2026-8800',
-      paciente: 'Carmen Alicia Morales',
-      empresaPaciente: 'Paciente Afiliado',
-      sexo: 'Femenino',
-      edad: '68 años',
-      diagnostico: 'Síndrome febril agudo',
-      unidad: 'Ambulancia Azul',
-      tipoServicio: 'AMD ESPECIALISTA',
-      ubicacion: 'Conejero, Calle Principal',
-      tripulacion: ['Dr. Carlos Mendoza', 'Cond. José Mata'],
-      enSede: ['Lic. Ana Pérez', 'Enf. María Gómez'],
-      telefono: 'Rojo',
-      observacion: 'Paciente orientada e hidratada.'
-    }
-  ];
 
   function applyRoleUI() {
     const isAdmin = currentRole === 'ADMIN';
@@ -1120,18 +976,10 @@ function doPost(e) {
 
   let registros = [];
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (Array.isArray(saved) && saved.length > 0) {
-      registros = saved;
-    } else {
-      registros = SEED_REGISTROS.map(r => ({
-        ...r,
-        fecha: normalizeDateISO(r.fecha) || String(r.fecha || '').trim()
-      }));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
-    }
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (Array.isArray(saved)) registros = saved;
   } catch (e) {
-    registros = SEED_REGISTROS.slice();
+    registros = [];
   }
   const personLists = { tripulacion: [], enSede: [] };
 
@@ -1429,15 +1277,6 @@ function doPost(e) {
   }
 
   /* ---- REPORTE DIARIO ---- */
-  function probarFecha(fecha, modo) {
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    switchTab('reporte', tabBtns[1]);
-    document.getElementById('reporte-fecha').value = fecha;
-    document.getElementById('reporte-modo').value = modo;
-    renderReporte();
-    showToast(`Filtro aplicado: ${fecha} (${modo})`, 'info');
-  }
-
   function addDaysISO(isoDate, days) {
     const [y, m, d] = isoDate.split('-').map(Number);
     const dt = new Date(Date.UTC(y, m - 1, d + days));
@@ -1765,7 +1604,7 @@ function doPost(e) {
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
   /* ---- INIT ---- */
-  document.getElementById('reporte-fecha').value = '2026-12-23';
+  document.getElementById('reporte-fecha').value = todayISO();
   document.getElementById('sheets-url').value = getSheetsUrl();
   renderChips('tripulacion');
   renderChips('enSede');
@@ -1773,6 +1612,23 @@ function doPost(e) {
   updatePreview();
   applyRoleUI();
   renderReporte();
+
+  // Sincronización automática al abrir y cada 60 segundos si hay URL configurada
+  if (getSheetsUrl()) {
+    sincronizarDesdeSheets(true);
+  }
+  setInterval(() => {
+    if (getSheetsUrl()) sincronizarDesdeSheets(true);
+  }, 60000);
+
+  /* ---- REGISTRO DE SERVICE WORKER (PWA) ---- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('PWA lista:', reg.scope))
+        .catch(err => console.warn('Error registrando SW:', err));
+    });
+  }
 </script>
 </body>
 </html>
